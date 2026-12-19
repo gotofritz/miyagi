@@ -246,7 +246,9 @@ answer each within its timeout:
    your imports, module-level variables, signatures and docstrings stay,
    bodies become `pass`. A docstring on
    each function of your solution is what tells the practiser what it is for;
-3. the **tests**, from the brief, your solution and the stubs;
+3. the **tests**, from the brief, your solution and the stubs. For a Python
+   kata whose test command starts with `pytest`, this question is asked only
+   with `--tests` (see [Python: tests without an LLM](#python-tests-without-an-llm));
 4. the **finished `PROMPT.md`**, from the brief, your notes, the stubs and the
    tests. It never sees your solution.
 
@@ -279,6 +281,37 @@ Then miyagi runs the tests in a scratch folder, twice:
 
 Read the result before you practise it: the tests and the wording are the
 LLM's, and git shows you the diff.
+
+### Python: tests without an LLM
+
+Tests from a local model vary from run to run. For a Python kata whose test
+command starts with `pytest`, miyagi writes `test_structure.py` itself, from
+your solution's syntax tree, whenever it writes the stubs. It checks, by
+reading the practiser's files without running them:
+
+- **the shape**: every function, class and method of your solution exists,
+  with the same parameters and return annotation;
+- **what this prompt adds**: every imported name your solution's functions
+  use that the previous prompt's solution did not, such as
+  `concurrent.futures.ThreadPoolExecutor` or `threading.local`, is used in
+  one of the practiser's functions, however they import it. For the first
+  prompt of a step, every imported name its functions use counts.
+
+The stubs keep your imports but not your function bodies, so they fail the
+second check: that is what makes it a test of the technique. It does not
+prove the code works; run it and look, or add `--tests` for the LLM's
+behavioural tests, written next to it. So a run with no flags asks the LLM
+only for the brief and `PROMPT.md`. The list of names is in the file;
+`test_structure.py` is rewritten on every run, so put checks of your own in
+a separate test file.
+
+`--output` adds `test_output.py`: miyagi runs your solution once (the file
+with `if __name__ == "__main__":`, or the only one), records what it prints,
+and checks that the practiser's script prints the same lines, in any order
+and with every number masked, so timings and the order of concurrent work do
+not matter. It is off unless you ask for it, as many scripts print nothing
+stable or need the network. `--output` alone does only that and asks the LLM
+nothing.
 
 ### Check the whole kata
 
@@ -513,7 +546,7 @@ options.
 | `mv <kata> <new>` | move or rename a kata |
 | `rm <kata>` | delete a kata, keeping its history |
 | `prompt add` | add a prompt with placeholders |
-| `prompt complete` | write the brief, stubs, tests and `PROMPT.md` with an LLM; `--brief`, `--stubs`, `--tests`, `--prompt` for only some; `--verbose` shows the raw answers |
+| `prompt complete` | write the brief, stubs, tests and `PROMPT.md` with an LLM (Python: structural tests instead of LLM tests unless `--tests`); `--brief`, `--stubs`, `--tests`, `--prompt` for only some; `--output` adds an output test; `--verbose` shows the raw answers |
 | `source-verify <kata>` | run every prompt's tests against its reference |
 | `llm check` | try each configured LLM |
 | `start <kata>` | start or continue a kata |

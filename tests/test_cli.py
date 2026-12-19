@@ -651,3 +651,30 @@ def test_test_runs_the_prompts_tests(
     assert refused.code == 1
     assert "--force" in refused.err
     assert run("done", "easy", "--force").code == 0
+
+
+def test_prompt_complete_output_alone(run: Run, make_kata: MakeKata, configured: Instance) -> None:
+    """`--output` alone runs the reference and asks the model nothing."""
+    path = make_kata("python/count", kata_id="k1")
+    toml = path / "kata.toml"
+    toml.write_text(toml.read_text().replace('"pytest"', '"pytest -q -p no:cacheprovider"'))
+    prompt = path / "steps/01-start/prompts/01-start"
+    (prompt / "PROMPT.md").write_text("- notes\n")
+    (prompt / ".reference").mkdir(exist_ok=True)
+    (prompt / ".reference/count.py").write_text("print('got 3')\n")
+    seen: list[str] = []
+
+    done = run(
+        "prompt",
+        "complete",
+        "python/count",
+        "1",
+        "1",
+        "--output",
+        transport=completions({}, seen),
+    )
+
+    assert done.code == 0, done.err
+    assert "Wrote test_output.py" in done.out
+    assert seen == []
+    assert "EXPECTED = ['got #']" in (prompt / "test_output.py").read_text()

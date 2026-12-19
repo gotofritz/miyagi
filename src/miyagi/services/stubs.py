@@ -10,7 +10,12 @@ reference.
 import ast
 import re
 import tomllib
+from pathlib import Path
+from pprint import pformat
 
+from miyagi.services import structure_check
+
+HEADER = "# Written by `miyagi prompt complete` from the reference; rewritten on every run.\n"
 SCRIPT_BLOCK = re.compile(r"\A(# /// script\n(?:#.*\n)*?# ///\n)")
 DEFS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 KEPT = (ast.Import, ast.ImportFrom, ast.Assign, ast.AnnAssign, ast.TypeAlias, *DEFS)
@@ -61,3 +66,19 @@ def script_dependencies(source: str) -> list[str]:
     except tomllib.TOMLDecodeError:
         return []
     return [d for d in found if isinstance(d, str)] if isinstance(found, list) else []
+
+
+def structure_test(references: list[tuple[str, str]], *, previous: list[tuple[str, str]]) -> str:
+    """`test_structure.py` for a prompt: the checker plus this prompt's expectations.
+
+    `previous` is the previous prompt's reference in the step (empty for the first):
+    only imported names its functions did not use are required.
+    """
+    expected = {name: structure_check.signatures(text) for name, text in references}
+    used = set().union(*(structure_check.uses(text) for _, text in references))
+    before = set().union(*(structure_check.uses(text) for _, text in previous))
+    new = used - before
+    required = sorted(n for n in new if not any(m.startswith(f"{n}.") for m in new))
+    checker = Path(structure_check.__file__).read_text()
+    data = f"\n\nSIGNATURES = {pformat(expected)}\nUSES = {pformat(required)}\n"
+    return HEADER + checker + data

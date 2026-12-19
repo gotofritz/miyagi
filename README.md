@@ -96,6 +96,10 @@ bodies, a comment saying what each should do; for Python miyagi builds these
 itself with `ast`, keeping your docstrings, and skips the question); then the tests; then the
 finished `PROMPT.md`, which never sees the reference. Your notes
 are kept in `.reference/NOTES.md`; running `complete` again starts from them.
+For a Python kata tested with `pytest`, miyagi writes `test_structure.py`
+itself instead of asking for tests (`--tests` asks too): the same signatures,
+and the imported names this prompt newly uses (say `ThreadPoolExecutor`) used
+in a function. `--output` adds a test comparing what the script prints.
 
 Then it checks the result in a scratch folder: the tests must pass with your
 reference (if not, the output is shown; nothing is asked again) and should

@@ -202,6 +202,11 @@ def _parser() -> argparse.ArgumentParser:
         ("--prompt", "the finished PROMPT.md"),
     ):
         s.add_argument(flag, action="store_true", help=f"only {part} (combine freely; none: all)")
+    s.add_argument(
+        "--output",
+        action="store_true",
+        help="also write test_output.py from what the Python reference prints",
+    )
     p = command(
         "source-verify", "run each prompt's tests against its reference, in a scratch folder"
     )
@@ -582,8 +587,10 @@ def _prompt(ctx: Ctx, args: argparse.Namespace) -> int:
         log=(lambda line: print(line, file=sys.stderr, flush=True)) if args.verbose else None,
     )
     flags = {"brief": args.brief, "implementation": args.stubs, "tests": args.tests}
-    parts = {part for part, on in {**flags, "prompt": args.prompt}.items() if on} or None
-    print(f"Asking {provider.label}; this can take a minute.", file=sys.stderr)
+    parts = {part for part, on in {**flags, "prompt": args.prompt}.items() if on}
+    chosen = parts or (set() if args.output else None)  # --output alone writes only that
+    if chosen != set():
+        print(f"Asking {provider.label}; this can take a minute.", file=sys.stderr)
     done = complete_prompt(
         ctx,
         address,
@@ -591,7 +598,8 @@ def _prompt(ctx: Ctx, args: argparse.Namespace) -> int:
         _number(last, "prompt"),
         provider=provider,
         timeout_s=args.timeout,
-        parts=parts,
+        parts=chosen,
+        output=args.output,
     )
     print(f"Wrote {', '.join(done.written)} in {done.prompt.path}")
     if done.passed is None:

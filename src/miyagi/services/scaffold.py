@@ -26,8 +26,9 @@ from miyagi.instance import (
 )
 from miyagi.llm.provider import Message, Provider, UnusableAnswerError
 from miyagi.services import Ctx
-from miyagi.services.stubs import python_stub
-from miyagi.services.verify import run_prompt
+from miyagi.services.output_check import output_test
+from miyagi.services.stubs import python_stub, structure_test
+from miyagi.services.verify import reference_output, run_prompt
 
 # Extension and line-comment marker per language; anything else is `.txt`.
 LANGUAGES = {
@@ -47,6 +48,8 @@ LANGUAGES = {
 PLAIN = (".txt", "#")
 NOTES = "NOTES.md"
 BRIEF = "BRIEF.md"
+STRUCTURE = "test_structure.py"
+OUTPUT = "test_output.py"
 PARTS = ("brief", "implementation", "tests", "prompt")  # in the order they are asked for
 PEP_723 = "# /// script\n# dependencies = []\n# ///\n\n"
 PROMPT_VERSION = "v1"
@@ -175,13 +178,13 @@ def complete_prompt(
     provider: Provider,
     timeout_s: float,
     parts: set[str] | None = None,
+    output: bool = False,
 ) -> Completed:
     """Ask for the brief, stubs, tests and PROMPT.md (or only `parts`), saving each as it comes.
 
     A part not asked for is read from what an earlier run saved. Tests are checked
     when this run wrote tests or stubs.
     """
-    parts = set(PARTS) if parts is None else parts
     kata = ctx.kata(address)
     step, prompt = _locate(kata, step_index, prompt_index)
     kept = prompt.path / REFERENCE / NOTES
@@ -196,6 +199,10 @@ def complete_prompt(
     if not kept.exists():
         kept.write_text(notes)
     names = {name for name, _ in references}
+    python_stubs = _python_stubs(kata, references)
+    structural = python_stubs is not None and kata.test_command.split()[:1] == ["pytest"]
+    if parts is None:  # with structural tests, the model's tests are asked for only on request
+        parts = set(PARTS) - ({"tests"} if structural else set())
     solution = "".join(f"Reference solution `{n}`:\n\n{_fence(t)}\n" for n, t in references)
     written: list[str] = []
 
@@ -204,15 +211,28 @@ def complete_prompt(
         context = _context(kata, step, prompt, notes, references)
         brief_file.write_text(str(_ask(provider, "brief", [_user(context)], names)["brief"]))
         written.append(f"{REFERENCE}/{BRIEF}")
-    elif not brief_file.exists():
+    elif not brief_file.exists() and (
+        {"tests", "prompt"} & parts or ("implementation" in parts and python_stubs is None)
+    ):
         raise MiyagiError("no brief yet: run with --brief first")
-    head = f"## Brief\n\n{brief_file.read_text()}\n\n"
+    head = f"## Brief\n\n{brief_file.read_text()}\n\n" if brief_file.exists() else ""
 
     if "implementation" in parts:
-        stubs = _python_stubs(kata, references) or _ask(
-            provider, "implementation", [_user(head + solution)], names
-        )
+        stubs = python_stubs or _ask(provider, "implementation", [_user(head + solution)], names)
         written += _write(prompt.path, stubs)
+        if structural:
+            previous = step.prompts[prompt.index - 2].reference_files() if prompt.index > 1 else []
+            (prompt.path / STRUCTURE).write_text(
+                structure_test(
+                    references, previous=[(n, t) for n, t in previous if n.endswith(".py")]
+                )
+            )
+            written.append(STRUCTURE)
+    if output:
+        script = _script(kata, references)
+        printed = reference_output(kata, step, prompt, script, timeout_s=timeout_s)
+        (prompt.path / OUTPUT).write_text(output_test(script, printed))
+        written.append(OUTPUT)
     elif {"tests", "prompt"} & parts and not all((prompt.path / n).exists() for n in names):
         raise MiyagiError("no stubs yet: run with --stubs first")
     stub_text = _saved(prompt.path, sorted(n for n in names if (prompt.path / n).exists()), "Stub")
@@ -235,7 +255,7 @@ def complete_prompt(
         written += _write(prompt.path, _ask(provider, "prompt", [_user(request)], names))
 
     current = _reload(ctx, address, step_index, prompt_index)
-    if not {"implementation", "tests"} & parts or not test_names:
+    if not ({"implementation", "tests"} & parts or output) or not test_names:
         return Completed(prompt=current, written=written, passed=None, vacuous=False, output="")
     result = run_prompt(kata, step, current, timeout_s=timeout_s)
     with_stubs = run_prompt(kata, step, current, timeout_s=timeout_s, with_reference=False)
@@ -284,6 +304,19 @@ def _ask(
         return {key: answer[key]}  # anything else the model added is dropped
     more = f" (and {len(problems) - 1} more)" if len(problems) > 1 else ""
     raise MiyagiError(f"the {provider.label} {key} answer could not be used: {problems[0]}{more}")
+
+
+def _script(kata: Kata, references: list[tuple[str, str]]) -> str:
+    """The reference file to run for --output: the one with a `__main__` block, or the only one."""
+    scripts = [n for n, t in references if n.endswith(".py") and "__main__" in t]
+    python = [n for n, _ in references if n.endswith(".py")]
+    found = scripts if len(scripts) == 1 else python if len(python) == 1 else []
+    if kata.language.lower() != "python" or not found:
+        raise MiyagiError(
+            "--output needs a Python reference to run: one file, or one with "
+            '`if __name__ == "__main__":`'
+        )
+    return found[0]
 
 
 def _brief_as_text(answer: dict[str, object]) -> dict[str, object]:

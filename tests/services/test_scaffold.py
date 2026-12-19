@@ -437,3 +437,81 @@ def test_a_brief_in_another_shape_is_kept_as_json(
         "prompt_description": "Use threads.",
         "functions": [{"name": "main"}],
     }
+
+
+@pytest.mark.scenario("prompt-scaffolding", "Python without --tests")
+def test_python_gets_structural_tests_and_no_model_tests(ctx: Ctx, concurrency: Path) -> None:
+    """No flags: brief and PROMPT.md from the model; stubs and test_structure.py from ast."""
+    toml = concurrency / "kata.toml"
+    toml.write_text(toml.read_text().replace('"pytest"', '"pytest -q -p no:cacheprovider"'))
+    prompt = add_prompt(ctx, "python/concurrency", 1, "thread-local")
+    (prompt.path / "PROMPT.md").write_text("- notes\n")
+    reference = "import threading\n\n\ndef make() -> object:\n    return threading.local()\n"
+    (prompt.path / ".reference/thread_local.py").write_text(reference)
+    fake = FakeProvider([BRIEF, PROMPT])
+
+    done = complete_prompt(ctx, "python/concurrency", 1, 2, provider=fake, timeout_s=60)
+
+    assert [call.schema["required"] for call in fake.calls] == [["brief"], ["prompt"]]
+    assert done.written == [
+        ".reference/BRIEF.md",
+        "thread_local.py",
+        "test_structure.py",
+        "PROMPT.md",
+    ]
+    assert "test_structure.py" in fake.calls[1].messages[0]["content"]
+    assert (done.passed, done.vacuous) == (True, False), done.output
+
+
+@pytest.mark.scenario("prompt-scaffolding", "Concurrent order and timings")
+def test_output_records_what_the_reference_prints(ctx: Ctx, concurrency: Path) -> None:
+    """--output runs the reference once and writes a test expecting its output."""
+    toml = concurrency / "kata.toml"
+    toml.write_text(toml.read_text().replace('"pytest"', '"pytest -q -p no:cacheprovider"'))
+    prompt = add_prompt(ctx, "python/concurrency", 1, "count")
+    (prompt.path / "PROMPT.md").write_text("- notes\n")
+    reference = (
+        "def main() -> None:\n    for n in (2, 1):\n        print(f'got {n}')\n\n\n"
+        "if __name__ == '__main__':\n    main()\n"
+    )
+    (prompt.path / ".reference/count.py").write_text(reference)
+    (prompt.path / ".reference/helper.py").write_text("X = 1\n")
+    (prompt.path / ".reference/BRIEF.md").write_text("brief")
+
+    done = complete_prompt(
+        ctx,
+        "python/concurrency",
+        1,
+        2,
+        provider=FakeProvider([]),
+        timeout_s=60,
+        parts={"implementation"},
+        output=True,
+    )
+
+    written = (prompt.path / "test_output.py").read_text()
+    assert "SCRIPT = 'count.py'" in written
+    assert "EXPECTED = ['got #', 'got #']" in written
+    assert "test_output.py" in done.written
+    assert (done.passed, done.vacuous) == (True, False), done.output
+
+
+def test_output_needs_a_script_to_run(ctx: Ctx, concurrency: Path) -> None:
+    """With several reference files and no `__main__` block there is nothing to run."""
+    prompt = add_prompt(ctx, "python/concurrency", 1, "count")
+    (prompt.path / "PROMPT.md").write_text("- notes\n")
+    (prompt.path / ".reference/count.py").write_text("X = 1\n")
+    (prompt.path / ".reference/other.py").write_text("Y = 1\n")
+    (prompt.path / ".reference/BRIEF.md").write_text("brief")
+
+    with pytest.raises(MiyagiError, match="--output needs"):
+        complete_prompt(
+            ctx,
+            "python/concurrency",
+            1,
+            2,
+            provider=FakeProvider([]),
+            timeout_s=60,
+            parts={"implementation"},
+            output=True,
+        )
