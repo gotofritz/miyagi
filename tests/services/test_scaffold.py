@@ -1,5 +1,6 @@
 """Prompt scaffolding: adding placeholder prompts and completing them."""
 
+import json
 from collections.abc import Callable
 from pathlib import Path
 
@@ -408,3 +409,31 @@ def test_a_python_reference_that_does_not_parse_asks_for_stubs(ctx: Ctx, concurr
         ["prompt"],
     ]
     assert (prompt.path / "thread_local.py").read_text() == "# stub\n"
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {"prompt_description": "Use threads.", "functions": [{"name": "main"}]},
+        {"brief": {"prompt_description": "Use threads.", "functions": [{"name": "main"}]}},
+    ],
+)
+def test_a_brief_in_another_shape_is_kept_as_json(
+    ctx: Ctx, shell: Path, answer: dict[str, object]
+) -> None:
+    """A model that answers the brief as an object, wrapped or not, still gives a brief."""
+    complete_prompt(
+        ctx,
+        "sh/pool",
+        1,
+        1,
+        provider=FakeProvider([answer]),
+        timeout_s=30,
+        parts={"brief"},
+    )
+
+    brief = (shell / ".reference/BRIEF.md").read_text()
+    assert json.loads(brief) == {
+        "prompt_description": "Use threads.",
+        "functions": [{"name": "main"}],
+    }

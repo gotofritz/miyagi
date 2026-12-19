@@ -7,6 +7,7 @@ and checks them against the reference. Small requests keep slow local models
 inside their timeout.
 """
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -274,6 +275,8 @@ def _ask(
     system = (PROMPTS_DIR / f"complete-{key}-{PROMPT_VERSION}.md").read_text()
     try:
         answer = provider.complete(system=system, messages=messages, schema=SCHEMAS[key])
+        if key == "brief":
+            answer = _brief_as_text(answer)
         problems = _problems(answer, key, references)
     except UnusableAnswerError as error:
         problems = [str(error)]
@@ -281,6 +284,17 @@ def _ask(
         return {key: answer[key]}  # anything else the model added is dropped
     more = f" (and {len(problems) - 1} more)" if len(problems) > 1 else ""
     raise MiyagiError(f"the {provider.label} {key} answer could not be used: {problems[0]}{more}")
+
+
+def _brief_as_text(answer: dict[str, object]) -> dict[str, object]:
+    """The brief is notes for the next requests: an object instead of text will do, as JSON.
+
+    Local models often answer with the brief's contents, wrapped in `brief` or not.
+    """
+    brief = answer.get("brief", answer)
+    if not isinstance(brief, dict | list) or not brief:
+        return answer
+    return {"brief": json.dumps(brief, indent=2, ensure_ascii=False)}
 
 
 def _locate(kata: Kata, step_index: int, prompt_index: int) -> tuple[Step, Prompt]:
