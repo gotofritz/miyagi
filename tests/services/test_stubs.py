@@ -1,8 +1,12 @@
 """Python stubs built from a reference with `ast`, no LLM."""
 
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 
-from miyagi.services.stubs import python_stub, script_dependencies
+from miyagi.services.stubs import python_stub, script_dependencies, structure_test
 
 REFERENCE = '''\
 # /// script
@@ -115,3 +119,80 @@ def test_script_dependencies_come_from_the_pep_723_block() -> None:
     assert script_dependencies("# /// script\n# dependencies = [\n#   'a>=1',\n# ]\n# ///\n") == [
         "a>=1"
     ]
+
+
+THREADS = """\
+import threading
+from concurrent.futures import ThreadPoolExecutor
+
+import httpx
+
+state = threading.local()
+
+
+def download_site(url: str) -> None:
+    with httpx.Client() as client:
+        print(len(client.get(url).content))
+
+
+def download_all_sites(sites: list[str]) -> None:
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        executor.map(download_site, sites)
+"""
+
+SEQUENTIAL = """\
+import httpx
+
+
+def download_site(url: str) -> None:
+    with httpx.Client() as client:
+        print(len(client.get(url).content))
+"""
+
+
+def _pytest(folder: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(folder)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+@pytest.mark.scenario("prompt-scaffolding", "Missing function")
+@pytest.mark.scenario("prompt-scaffolding", "Different parameters")
+@pytest.mark.scenario("prompt-scaffolding", "Technique used")
+@pytest.mark.scenario("prompt-scaffolding", "Stubs alone")
+def test_structure_test_passes_the_reference_and_fails_the_stub(tmp_path: Path) -> None:
+    """Only what this prompt adds is required; the stub fails it, other spellings pass."""
+    source = structure_test([("threads.py", THREADS)], previous=[("seq.py", SEQUENTIAL)])
+    assert "concurrent.futures.ThreadPoolExecutor" in source
+    assert "'httpx.Client'" not in source  # the previous prompt already used it
+    (tmp_path / "test_structure.py").write_text(source)
+
+    (tmp_path / "threads.py").write_text(THREADS)
+    assert _pytest(tmp_path).returncode == 0
+
+    (tmp_path / "threads.py").write_text(python_stub(THREADS) or "")
+    stub = _pytest(tmp_path)
+    assert stub.returncode == 1
+    assert "not used in any function: concurrent.futures.ThreadPoolExecutor" in stub.stdout
+
+    other = THREADS.replace(
+        "from concurrent.futures import ThreadPoolExecutor", "import concurrent.futures"
+    ).replace("with ThreadPoolExecutor(", "with concurrent.futures.ThreadPoolExecutor(")
+    (tmp_path / "threads.py").write_text(
+        other.replace("def download_site(url: str)", "def download_site(site)")
+    )
+    changed = _pytest(tmp_path)
+    assert "`download_site` should be `download_site(url: str) -> None`" in changed.stdout
+    assert "not used in any function" not in changed.stdout
+    (tmp_path / "threads.py").write_text("")
+    assert "`download_all_sites` is missing" in _pytest(tmp_path).stdout
+
+
+def test_structure_test_without_a_previous_prompt_needs_every_use() -> None:
+    """Prompt 1 of a step requires every imported name its functions use."""
+    source = structure_test([("seq.py", SEQUENTIAL)], previous=[])
+
+    assert "USES = ['httpx.Client']" in source
