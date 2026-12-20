@@ -155,6 +155,10 @@ def test_load_a_kata_with_steps_in_order(instance: Instance, make_kata: MakeKata
     assert (prompt.index, prompt.slug, prompt.path) == (1, "parse", parse)
     assert prompt.text == "# 01-parse\n"
     assert prompt.files() == ["PROMPT.md", "test_calc.py"]
+    (parse / ".reference" / "__pycache__").mkdir()
+    (parse / ".reference" / "__pycache__" / "calc.cpython-314.pyc").write_bytes(b"\x00")
+    (parse / ".DS_Store").write_bytes(b"\x00")
+    assert prompt.files() == ["PROMPT.md", "test_calc.py"]
     assert prompt.reference_files() == [("calc.py", "secret")]
     assert kata.steps[0].starter_files() == []
     assert len(kata.steps[1].prompts) == 1

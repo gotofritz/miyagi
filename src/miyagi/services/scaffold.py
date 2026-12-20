@@ -228,13 +228,13 @@ def complete_prompt(
                 )
             )
             written.append(STRUCTURE)
+    elif {"tests", "prompt"} & parts and not all((prompt.path / n).exists() for n in names):
+        raise MiyagiError("no stubs yet: run with --stubs first")
     if output:
         script = _script(kata, references)
         printed = reference_output(kata, step, prompt, script, timeout_s=timeout_s)
         (prompt.path / OUTPUT).write_text(output_test(script, printed))
         written.append(OUTPUT)
-    elif {"tests", "prompt"} & parts and not all((prompt.path / n).exists() for n in names):
-        raise MiyagiError("no stubs yet: run with --stubs first")
     stub_text = _saved(prompt.path, sorted(n for n in names if (prompt.path / n).exists()), "Stub")
 
     if "tests" in parts:

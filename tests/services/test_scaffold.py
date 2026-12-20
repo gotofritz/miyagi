@@ -463,6 +463,53 @@ def test_python_gets_structural_tests_and_no_model_tests(ctx: Ctx, concurrency: 
     assert (done.passed, done.vacuous) == (True, False), done.output
 
 
+@pytest.mark.scenario("kata-catalogue", "Tool junk")
+def test_junk_in_the_reference_is_ignored(ctx: Ctx, concurrency: Path) -> None:
+    """A __pycache__ or .DS_Store in .reference is not part of the solution."""
+    toml = concurrency / "kata.toml"
+    toml.write_text(toml.read_text().replace('"pytest"', '"pytest -q -p no:cacheprovider"'))
+    prompt = add_prompt(ctx, "python/concurrency", 1, "thread-local")
+    (prompt.path / "PROMPT.md").write_text("- notes\n")
+    reference = "import threading\n\n\ndef make() -> object:\n    return threading.local()\n"
+    (prompt.path / ".reference/thread_local.py").write_text(reference)
+    (prompt.path / ".reference/__pycache__").mkdir()
+    (prompt.path / ".reference/__pycache__/thread_local.cpython-314.pyc").write_bytes(b"\x00")
+    (prompt.path / ".reference/.DS_Store").write_bytes(b"\x00")
+
+    done = complete_prompt(
+        ctx,
+        "python/concurrency",
+        1,
+        2,
+        provider=FakeProvider([]),
+        timeout_s=60,
+        parts={"implementation"},
+    )
+
+    assert done.written == ["thread_local.py", "test_structure.py"]
+
+
+def test_output_still_needs_stubs(ctx: Ctx, concurrency: Path) -> None:
+    """--output with --prompt still refuses to run before the stubs exist."""
+    prompt = add_prompt(ctx, "python/concurrency", 1, "thread-local")
+    (prompt.path / "PROMPT.md").write_text("- notes\n")
+    (prompt.path / ".reference/thread_local.py").write_text("print(1)\n")
+    (prompt.path / ".reference/BRIEF.md").write_text("brief")
+    (prompt.path / "thread_local.py").unlink()
+
+    with pytest.raises(MiyagiError, match="no stubs yet"):
+        complete_prompt(
+            ctx,
+            "python/concurrency",
+            1,
+            2,
+            provider=FakeProvider([]),
+            timeout_s=60,
+            parts={"prompt"},
+            output=True,
+        )
+
+
 @pytest.mark.scenario("prompt-scaffolding", "Concurrent order and timings")
 def test_output_records_what_the_reference_prints(ctx: Ctx, concurrency: Path) -> None:
     """--output runs the reference once and writes a test expecting its output."""
