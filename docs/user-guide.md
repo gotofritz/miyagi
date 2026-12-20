@@ -310,8 +310,9 @@ with `if __name__ == "__main__":`, or the only one), records what it prints,
 and checks that the practiser's script prints the same lines, in any order
 and with every number masked, so timings and the order of concurrent work do
 not matter. It is off unless you ask for it, as many scripts print nothing
-stable or need the network. `--output` alone does only that and asks the LLM
-nothing.
+stable or need the network. It goes with the other flags: `--output` alone
+is a full run plus the output test; `--stubs --output` writes only the stubs,
+`test_structure.py` and the output test, and asks the LLM nothing.
 
 ### Check the whole kata
 

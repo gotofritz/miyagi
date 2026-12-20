@@ -30,7 +30,14 @@ NAME_RULE = (
 REFERENCE = ".reference"
 PROMPTS = "prompts"
 GITKEEP = ".gitkeep"
-NOT_COPIED = (REFERENCE, PROMPTS, GITKEEP)  # never part of the files a practiser gets
+JUNK = ("__pycache__", ".pytest_cache", ".DS_Store")  # left by tools, never a kata's own file
+NOT_COPIED = (
+    REFERENCE,
+    PROMPTS,
+    GITKEEP,
+    *JUNK,
+    "*.pyc",
+)  # never part of the files a practiser gets
 GITIGNORE = "work/\n.miyagi/*.db-wal\n.miyagi/*.db-shm\n"
 SETTINGS = """\
 # Which LLM provider does which job. Keys never go here: they are read from the
@@ -78,7 +85,7 @@ def _files(folder: Path, *, skip: tuple[str, ...]) -> list[str]:
     return sorted(
         str(p.relative_to(folder))
         for p in folder.rglob("*")
-        if p.is_file() and not set(skip) & set(p.relative_to(folder).parts)
+        if p.is_file() and p.suffix != ".pyc" and not set(skip) & set(p.relative_to(folder).parts)
     )
 
 
@@ -102,11 +109,7 @@ class Prompt:
     def reference_files(self) -> list[tuple[str, str]]:
         """The reference implementation after this prompt as (name, contents); only for reveal."""
         ref = self.path / REFERENCE
-        return [
-            (str(p.relative_to(ref)), p.read_text(errors="replace"))
-            for p in sorted(ref.rglob("*"))
-            if p.is_file()
-        ]
+        return [(name, (ref / name).read_text(errors="replace")) for name in _files(ref, skip=JUNK)]
 
 
 @dataclass(frozen=True)

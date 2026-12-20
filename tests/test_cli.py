@@ -653,28 +653,45 @@ def test_test_runs_the_prompts_tests(
     assert run("done", "easy", "--force").code == 0
 
 
-def test_prompt_complete_output_alone(run: Run, make_kata: MakeKata, configured: Instance) -> None:
-    """`--output` alone runs the reference and asks the model nothing."""
+def test_prompt_complete_output_goes_with_the_other_parts(
+    run: Run, make_kata: MakeKata, configured: Instance
+) -> None:
+    """`--output` alone is a full run plus the output test; with `--stubs`, no LLM at all."""
     path = make_kata("python/count", kata_id="k1")
     toml = path / "kata.toml"
     toml.write_text(toml.read_text().replace('"pytest"', '"pytest -q -p no:cacheprovider"'))
     prompt = path / "steps/01-start/prompts/01-start"
     (prompt / "PROMPT.md").write_text("- notes\n")
     (prompt / ".reference").mkdir(exist_ok=True)
-    (prompt / ".reference/count.py").write_text("print('got 3')\n")
+    (prompt / ".reference/count.py").write_text("def f() -> None:\n    pass\n\nprint('got 3')\n")
     seen: list[str] = []
 
-    done = run(
+    quiet = run(
+        "prompt",
+        "complete",
+        "python/count",
+        "1",
+        "1",
+        "--stubs",
+        "--output",
+        transport=completions({}, seen),
+    )
+    assert quiet.code == 0, quiet.err
+    assert "Wrote count.py, test_structure.py, test_output.py" in quiet.out
+    assert seen == []
+    assert "EXPECTED = ['got #']" in (prompt / "test_output.py").read_text()
+
+    full = run(
         "prompt",
         "complete",
         "python/count",
         "1",
         "1",
         "--output",
-        transport=completions({}, seen),
+        transport=completions({"brief": "b", "prompt": "# Do it"}, seen),
     )
-
-    assert done.code == 0, done.err
-    assert "Wrote test_output.py" in done.out
-    assert seen == []
-    assert "EXPECTED = ['got #']" in (prompt / "test_output.py").read_text()
+    assert full.code == 0, full.err
+    assert (
+        "Wrote .reference/BRIEF.md, count.py, test_structure.py, test_output.py, PROMPT.md"
+        in full.out
+    )
