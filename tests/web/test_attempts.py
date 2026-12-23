@@ -24,7 +24,7 @@ def fizzbuzz(make_kata: MakeKata) -> Path:
     return path
 
 
-@pytest.mark.scenario("web-ui", "Start in CLI, finish in browser")
+# @openspec web-ui#start-in-cli-finish-in-browser
 def test_start_in_cli_finish_in_browser(
     client: TestClient,
     fizzbuzz: Path,
@@ -47,7 +47,7 @@ def test_start_in_cli_finish_in_browser(
     assert run.steps[0].note == "web"
 
 
-@pytest.mark.scenario("web-ui", "Refusal")
+# @openspec web-ui#refusal
 def test_refusal_is_the_same_as_the_cli(
     client: TestClient, fizzbuzz: Path, make_kata: MakeKata, ctx: Ctx
 ) -> None:
@@ -94,7 +94,7 @@ def test_bad_input_is_refused(client: TestClient, fizzbuzz: Path) -> None:
     assert "easy, normal, hard, wrong" in response.text
 
 
-@pytest.mark.scenario("web-ui", "Timebox spent with the page open")
+# @openspec web-ui#timebox-spent-with-the-page-open
 def test_timebox_notice(client: TestClient, fizzbuzz: Path, ctx: Ctx, clock: FixedClock) -> None:
     """The polled status shows the spent timebox and offers to park or finish."""
     sessions.start(ctx, "python/fizzbuzz", timebox_s=1500)
@@ -112,7 +112,7 @@ def test_timebox_notice(client: TestClient, fizzbuzz: Path, ctx: Ctx, clock: Fix
     assert 'action="/done"' in status
 
 
-@pytest.mark.scenario("web-ui", "Failing tests in the browser")
+# @openspec web-ui#failing-tests-in-the-browser
 def test_failing_tests_stop_advance_and_finish(
     client: TestClient,
     make_kata: MakeKata,

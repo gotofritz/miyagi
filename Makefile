@@ -78,7 +78,7 @@ release: ## Start a release branch: bump the version and CHANGELOG.md from the c
 	git commit -m "chore(release): v$$next"; \
 	echo "Push chore-release-v$$next and open a PR; CI tags v$$next when it merges."
 
-scenarios: ## Check every scenario in openspec/specs has a test tagged with it, and every tag a scenario
+scenarios: ## Check every scenario in openspec/specs has an @openspec test reference, and every reference resolves
 	uv run pytest --tb=short --no-header -q tests/test_scenarios.py
 
 test: ## Run tests, without coverage (pass a path or other pytest args as ARGS="...")

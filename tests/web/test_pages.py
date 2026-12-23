@@ -48,7 +48,7 @@ def test_pages_render_without_practice(client: TestClient, fizzbuzz: Path) -> No
     assert status.strip() != ""
 
 
-@pytest.mark.scenario("web-ui", "Kata page")
+# @openspec web-ui#kata-page
 def test_no_page_shows_the_reference(client: TestClient, fizzbuzz: Path, ctx: Ctx) -> None:
     """References never leave the definition, apart from reveal."""
     sessions.start(ctx, "python/fizzbuzz")
@@ -58,8 +58,8 @@ def test_no_page_shows_the_reference(client: TestClient, fizzbuzz: Path, ctx: Ct
         assert "solution.py" not in text
 
 
-@pytest.mark.scenario("web-ui", "Prompt rendered")
-@pytest.mark.scenario("web-ui", "Active attempt always visible")
+# @openspec web-ui#prompt-rendered
+# @openspec web-ui#active-attempt-always-visible
 def test_prompt_rendered_and_attempt_always_visible(
     client: TestClient, fizzbuzz: Path, ctx: Ctx, clock: FixedClock
 ) -> None:
@@ -126,7 +126,7 @@ def test_next_page_when_nothing_is_due(client: TestClient, fizzbuzz: Path, ctx: 
     assert "2026-12-04" in text
 
 
-@pytest.mark.scenario("kata-catalogue", "Step without prompts")
+# @openspec kata-catalogue#step-without-prompts
 def test_kata_page_with_a_step_without_prompts(client: TestClient, make_kata: MakeKata) -> None:
     """A step with no prompts yet says so."""
     path = make_kata("python/a", kata_id="k1")
@@ -158,9 +158,9 @@ def test_htmx_is_vendored(client: TestClient) -> None:
     assert "htmx" in response.text
 
 
-@pytest.mark.scenario("web-ui", "Prompt rendered")
-@pytest.mark.scenario("web-ui", "Advance")
-@pytest.mark.scenario("web-ui", "Kata page")
+# @openspec web-ui#prompt-rendered
+# @openspec web-ui#advance
+# @openspec web-ui#kata-page
 def test_steps_made_of_prompts(
     client: TestClient,
     make_kata: MakeKata,

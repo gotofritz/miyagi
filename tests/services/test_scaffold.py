@@ -36,7 +36,7 @@ def _names(folder: Path) -> list[str]:
     return sorted(str(p.relative_to(folder)) for p in folder.rglob("*") if p.is_file())
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Python")
+# @openspec prompt-scaffolding#python
 def test_add_a_prompt_with_its_own_placeholders(ctx: Ctx, concurrency: Path) -> None:
     """Python: PROMPT.md, thread_local.py and .reference/thread_local.py, nothing carried over."""
     prompt = add_prompt(ctx, "python/concurrency", 1, "thread-local")
@@ -51,7 +51,7 @@ def test_add_a_prompt_with_its_own_placeholders(ctx: Ctx, concurrency: Path) -> 
     assert placeholder_code("python") == "# write your solution here\n"
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Run the reference")
+# @openspec prompt-scaffolding#run-the-reference
 def test_a_python_reference_runs_with_uv() -> None:
     """A Python reference starts with inline script metadata, for `uv run`."""
     assert placeholder_reference("python") == (
@@ -60,7 +60,7 @@ def test_a_python_reference_runs_with_uv() -> None:
     assert placeholder_reference("rust") == placeholder_code("rust")
 
 
-@pytest.mark.scenario("prompt-scaffolding", "A step with no prompts")
+# @openspec prompt-scaffolding#a-step-with-no-prompts
 def test_add_to_a_step_without_prompts(ctx: Ctx) -> None:
     """The first prompt of a new kata's empty step goes straight into prompts/."""
     catalogue.new_kata(ctx, "python/calc", language="python")
@@ -73,7 +73,7 @@ def test_add_to_a_step_without_prompts(ctx: Ctx) -> None:
     assert [p.slug for p in ctx.kata("python/calc").steps[0].prompts] == ["parse"]
 
 
-@pytest.mark.scenario("kata-catalogue", "Loose prompt name")
+# @openspec kata-catalogue#loose-prompt-name
 def test_add_slugifies_the_name(ctx: Ctx, concurrency: Path) -> None:
     """A loose name becomes a kebab-case slug."""
     prompt = add_prompt(ctx, "python/concurrency", 1, "Non-concurrent")
@@ -90,7 +90,7 @@ def test_add_at_a_position_renumbers_the_others(ctx: Ctx, concurrency: Path) -> 
     assert [p.slug for p in step.prompts] == ["setup", "pool"]
 
 
-@pytest.mark.scenario("prompt-scaffolding", "A language miyagi does not know")
+# @openspec prompt-scaffolding#a-language-miyagi-does-not-know
 def test_a_language_miyagi_does_not_know(ctx: Ctx, make_kata: MakeKata) -> None:
     """COBOL gets .txt placeholders."""
     path = make_kata("cobol/ledger", kata_id="k1")
@@ -115,7 +115,7 @@ def test_add_refuses_a_bad_slug_step_or_position(ctx: Ctx, concurrency: Path) ->
         add_prompt(ctx, "python/concurrency", 1, "pool")
 
 
-@pytest.mark.scenario("prompt-scaffolding", "From inside the step")
+# @openspec prompt-scaffolding#from-inside-the-step
 def test_find_step_from_inside_a_step_folder(ctx: Ctx, concurrency: Path) -> None:
     """Inside a step folder, or a prompt folder in it, the kata and step come from the path."""
     step = concurrency / "steps/01-threads"
@@ -157,9 +157,9 @@ def shell(make_kata: MakeKata) -> Path:
     return prompt
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Complete")
-@pytest.mark.scenario("prompt-scaffolding", "Order")
-@pytest.mark.scenario("prompt-scaffolding", "Tests pass only with the solution")
+# @openspec prompt-scaffolding#complete
+# @openspec prompt-scaffolding#order
+# @openspec prompt-scaffolding#tests-pass-only-with-the-solution
 def test_complete_writes_tests_prompt_and_stub_and_keeps_the_notes(ctx: Ctx, shell: Path) -> None:
     """Four requests: a brief, then stubs, tests and PROMPT.md; the notes are kept."""
     fake = FakeProvider(list(GOOD))
@@ -191,7 +191,7 @@ def test_complete_writes_tests_prompt_and_stub_and_keeps_the_notes(ctx: Ctx, she
     assert "echo done" not in prompt  # the solution never reaches the PROMPT.md request
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Python reference")
+# @openspec prompt-scaffolding#python-reference
 def test_python_stubs_come_from_the_reference_not_the_llm(ctx: Ctx, concurrency: Path) -> None:
     """A Python kata asks only for the brief, tests and PROMPT.md; stubs are built with ast."""
     toml = concurrency / "kata.toml"
@@ -213,7 +213,7 @@ def test_python_stubs_come_from_the_reference_not_the_llm(ctx: Ctx, concurrency:
     )
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Run again")
+# @openspec prompt-scaffolding#run-again
 def test_run_again_reads_the_kept_notes(ctx: Ctx, shell: Path) -> None:
     """A second run sends the notes, not its own finished PROMPT.md."""
     fake = FakeProvider(GOOD * 2)
@@ -227,7 +227,7 @@ def test_run_again_reads_the_kept_notes(ctx: Ctx, shell: Path) -> None:
     assert (shell / ".reference/NOTES.md").read_text() == NOTES
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Placeholders left")
+# @openspec prompt-scaffolding#placeholders-left
 def test_placeholders_left_call_no_provider(ctx: Ctx, concurrency: Path) -> None:
     """An untouched prompt or reference is refused before any request."""
     prompt = add_prompt(ctx, "python/concurrency", 1, "thread-local")
@@ -241,7 +241,7 @@ def test_placeholders_left_call_no_provider(ctx: Ctx, concurrency: Path) -> None
     assert not (prompt.path / ".reference/NOTES.md").exists()
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Tests that check nothing")
+# @openspec prompt-scaffolding#tests-that-check-nothing
 def test_tests_that_pass_without_the_solution_are_flagged(ctx: Ctx, shell: Path) -> None:
     """A stub that already does the work: the files stay, with a warning."""
     lazy: dict[str, object] = {"implementation": [{"path": "pool.sh", "contents": "echo done\n"}]}
@@ -253,7 +253,7 @@ def test_tests_that_pass_without_the_solution_are_flagged(ctx: Ctx, shell: Path)
     assert (done.passed, done.vacuous) == (True, True)
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Tests that fail")
+# @openspec prompt-scaffolding#tests-that-fail
 def test_failing_tests_are_kept_and_reported(ctx: Ctx, shell: Path) -> None:
     """Tests that fail with the reference are kept and reported; nothing is asked again."""
     fake = FakeProvider([BRIEF, STUB, BROKEN, PROMPT])
@@ -266,7 +266,7 @@ def test_failing_tests_are_kept_and_reported(ctx: Ctx, shell: Path) -> None:
     assert (shell / "test.sh").read_text() == "echo boom; exit 1\n"
 
 
-@pytest.mark.scenario("prompt-scaffolding", "A part that cannot be used")
+# @openspec prompt-scaffolding#a-part-that-cannot-be-used
 @pytest.mark.parametrize(
     ("before", "bad", "problem"),
     [
@@ -309,7 +309,7 @@ def test_an_answer_that_is_not_json_is_not_retried(ctx: Ctx, shell: Path) -> Non
     assert len(fake.calls) == 1
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Earlier prompts as context")
+# @openspec prompt-scaffolding#earlier-prompts-as-context
 def test_earlier_prompts_reach_the_brief_only(ctx: Ctx, concurrency: Path) -> None:
     """Prompt 1's PROMPT.md, tests and reference reach the brief request only."""
     prompt = add_prompt(ctx, "python/concurrency", 1, "thread-local")
@@ -342,7 +342,7 @@ def test_each_part_is_saved_as_it_arrives(ctx: Ctx, shell: Path) -> None:
     assert not (shell / "test.sh").exists()
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Only the tests")
+# @openspec prompt-scaffolding#only-the-tests
 def test_only_the_parts_asked_for(ctx: Ctx, shell: Path) -> None:
     """--tests alone asks for the tests, reading the brief and stubs already on disk."""
     complete_prompt(
@@ -367,7 +367,7 @@ def test_only_the_parts_asked_for(ctx: Ctx, shell: Path) -> None:
     assert done.passed
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Missing earlier part")
+# @openspec prompt-scaffolding#missing-earlier-part
 def test_a_part_needs_the_parts_before_it(ctx: Ctx, shell: Path) -> None:
     """--prompt without a brief on disk says what to run first; nothing is asked."""
     fake = FakeProvider([])
@@ -386,7 +386,7 @@ def test_the_brief_alone_runs_no_tests(ctx: Ctx, shell: Path) -> None:
     assert done.passed is None
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Reference that does not parse")
+# @openspec prompt-scaffolding#reference-that-does-not-parse
 def test_a_python_reference_that_does_not_parse_asks_for_stubs(ctx: Ctx, concurrency: Path) -> None:
     """A Python reference with a syntax error gets its stubs from the provider."""
     toml = concurrency / "kata.toml"
@@ -439,7 +439,7 @@ def test_a_brief_in_another_shape_is_kept_as_json(
     }
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Python without --tests")
+# @openspec prompt-scaffolding#python-without-tests
 def test_python_gets_structural_tests_and_no_model_tests(ctx: Ctx, concurrency: Path) -> None:
     """No flags: brief and PROMPT.md from the model; stubs and test_structure.py from ast."""
     toml = concurrency / "kata.toml"
@@ -463,7 +463,7 @@ def test_python_gets_structural_tests_and_no_model_tests(ctx: Ctx, concurrency: 
     assert (done.passed, done.vacuous) == (True, False), done.output
 
 
-@pytest.mark.scenario("kata-catalogue", "Tool junk")
+# @openspec kata-catalogue#tool-junk
 def test_junk_in_the_reference_is_ignored(ctx: Ctx, concurrency: Path) -> None:
     """A __pycache__ or .DS_Store in .reference is not part of the solution."""
     toml = concurrency / "kata.toml"
@@ -510,7 +510,7 @@ def test_output_still_needs_stubs(ctx: Ctx, concurrency: Path) -> None:
         )
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Concurrent order and timings")
+# @openspec prompt-scaffolding#concurrent-order-and-timings
 def test_output_records_what_the_reference_prints(ctx: Ctx, concurrency: Path) -> None:
     """--output runs the reference once and writes a test expecting its output."""
     toml = concurrency / "kata.toml"

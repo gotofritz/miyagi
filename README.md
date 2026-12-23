@@ -197,7 +197,7 @@ which `make scenarios` uses to read the specs.
 make install   # dependencies from uv.lock, and the pre-commit hooks
 make help      # every target
 make qa        # lint, type check, scenario check, tests with coverage: what CI runs
-make scenarios # every openspec/specs scenario has a test tagged with it
+make scenarios # every openspec/specs scenario has a test with an @openspec reference
 ```
 
 Releases: `make release` starts a release branch with the next version and its

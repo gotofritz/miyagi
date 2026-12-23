@@ -38,7 +38,7 @@ def workspace(ctx: Ctx) -> Path:
     return ctx.instance.work_dir / "python/fizzbuzz"
 
 
-@pytest.mark.scenario("practice-sessions", "New run")
+# @openspec practice-sessions#new-run
 def test_new_run_starts_step_one(ctx: Ctx, fizzbuzz: Path, workspace: Path) -> None:
     """New run starts step one."""
     started = sessions.start(ctx, "python/fizzbuzz")
@@ -52,7 +52,7 @@ def test_new_run_starts_step_one(ctx: Ctx, fizzbuzz: Path, workspace: Path) -> N
     assert sorted(p.name for p in workspace.iterdir()) == ["PROMPT.md", "test_parse.py"]
 
 
-@pytest.mark.scenario("practice-sessions", "Step without prompts")
+# @openspec practice-sessions#step-without-prompts
 def test_a_step_without_prompts_cannot_start(ctx: Ctx, fizzbuzz: Path, workspace: Path) -> None:
     """A step with no prompts yet is refused, and nothing is recorded or cleared."""
     workspace.mkdir(parents=True)
@@ -66,7 +66,7 @@ def test_a_step_without_prompts_cannot_start(ctx: Ctx, fizzbuzz: Path, workspace
     assert (workspace / "old.py").is_file()
 
 
-@pytest.mark.scenario("kata-catalogue", "Ignored")
+# @openspec kata-catalogue#ignored
 def test_gitkeep_is_not_a_file_of_the_kata(ctx: Ctx, fizzbuzz: Path, workspace: Path) -> None:
     """A step's `.gitkeep` is never listed or copied into the workspace."""
     (fizzbuzz / "steps/01-parse/prompts/.gitkeep").write_text("")
@@ -78,7 +78,7 @@ def test_gitkeep_is_not_a_file_of_the_kata(ctx: Ctx, fizzbuzz: Path, workspace: 
     assert not (workspace / ".gitkeep").exists()
 
 
-@pytest.mark.scenario("practice-sessions", "New run clears old work")
+# @openspec practice-sessions#new-run-clears-old-work
 def test_new_run_clears_old_work(ctx: Ctx, fizzbuzz: Path, workspace: Path) -> None:
     """New run clears old work."""
     workspace.mkdir(parents=True)
@@ -89,8 +89,8 @@ def test_new_run_clears_old_work(ctx: Ctx, fizzbuzz: Path, workspace: Path) -> N
     assert sorted(p.name for p in workspace.iterdir()) == ["PROMPT.md", "test_parse.py"]
 
 
-@pytest.mark.scenario("practice-sessions", "Next step")
-@pytest.mark.scenario("practice-sessions", "Steps build on each other")
+# @openspec practice-sessions#next-step
+# @openspec practice-sessions#steps-build-on-each-other
 def test_steps_build_on_each_other(ctx: Ctx, fizzbuzz: Path, workspace: Path) -> None:
     """Steps build on each other."""
     sessions.start(ctx, "python/fizzbuzz")
@@ -105,7 +105,7 @@ def test_steps_build_on_each_other(ctx: Ctx, fizzbuzz: Path, workspace: Path) ->
     assert (workspace / "test_evaluate.py").is_file()
 
 
-@pytest.mark.scenario("practice-sessions", "Second active attempt")
+# @openspec practice-sessions#second-active-attempt
 def test_second_active_attempt_is_refused(ctx: Ctx, fizzbuzz: Path, make_kata: MakeKata) -> None:
     """Second active attempt is refused."""
     make_kata("python/other", kata_id="k2")
@@ -117,8 +117,8 @@ def test_second_active_attempt_is_refused(ctx: Ctx, fizzbuzz: Path, make_kata: M
     assert not (ctx.instance.work_dir / "python/other").exists()
 
 
-@pytest.mark.scenario("practice-sessions", "Park")
-@pytest.mark.scenario("practice-sessions", "Two sittings")
+# @openspec practice-sessions#park
+# @openspec practice-sessions#two-sittings
 def test_park_and_continue(ctx: Ctx, fizzbuzz: Path, workspace: Path, clock: FixedClock) -> None:
     """Park and continue."""
     sessions.start(ctx, "python/fizzbuzz")
@@ -145,7 +145,7 @@ def test_park_and_continue(ctx: Ctx, fizzbuzz: Path, workspace: Path, clock: Fix
     assert sessions.done(ctx, "normal").attempt.duration_s == 35 * 60
 
 
-@pytest.mark.scenario("practice-sessions", "Pause")
+# @openspec practice-sessions#pause
 def test_pause_and_resume(ctx: Ctx, fizzbuzz: Path, clock: FixedClock) -> None:
     """Pause and resume."""
     sessions.start(ctx, "python/fizzbuzz")
@@ -159,7 +159,7 @@ def test_pause_and_resume(ctx: Ctx, fizzbuzz: Path, clock: FixedClock) -> None:
     assert _active(ctx).duration_s == 900
 
 
-@pytest.mark.scenario("practice-sessions", "Nothing to pause")
+# @openspec practice-sessions#nothing-to-pause
 def test_nothing_to_pause_or_resume(ctx: Ctx, fizzbuzz: Path) -> None:
     """Nothing to pause or resume."""
     with pytest.raises(MiyagiError, match="no attempt is running"):
@@ -181,7 +181,7 @@ def test_nothing_active(ctx: Ctx) -> None:
             action(ctx)
 
 
-@pytest.mark.scenario("practice-sessions", "Timebox spent")
+# @openspec practice-sessions#timebox-spent
 def test_timebox_overrun(ctx: Ctx, fizzbuzz: Path, clock: FixedClock) -> None:
     """Timebox overrun."""
     sessions.start(ctx, "python/fizzbuzz", timebox_s=25 * 60)
@@ -207,7 +207,7 @@ def test_timebox_counts_this_sitting_only(ctx: Ctx, fizzbuzz: Path, clock: Fixed
     assert _active(ctx).timebox_left_s == 360
 
 
-@pytest.mark.scenario("practice-sessions", "Terminal closed")
+# @openspec practice-sessions#terminal-closed
 def test_running_attempt_keeps_counting(ctx: Ctx, fizzbuzz: Path, clock: FixedClock) -> None:
     """Running attempt keeps counting."""
     sessions.start(ctx, "python/fizzbuzz")
@@ -216,7 +216,7 @@ def test_running_attempt_keeps_counting(ctx: Ctx, fizzbuzz: Path, clock: FixedCl
     assert _active(ctx).duration_s == 3600
 
 
-@pytest.mark.scenario("practice-sessions", "Middle step")
+# @openspec practice-sessions#middle-step
 def test_finish_a_middle_step(ctx: Ctx, fizzbuzz: Path) -> None:
     """Finish a middle step."""
     finished = sessions.done(_started(ctx), "hard", note="tricky")
@@ -232,7 +232,7 @@ def _started(ctx: Ctx) -> Ctx:
     return ctx
 
 
-@pytest.mark.scenario("practice-sessions", "Last step")
+# @openspec practice-sessions#last-step
 def test_finish_the_last_step(ctx: Ctx, fizzbuzz: Path, clock: FixedClock) -> None:
     """Finish the last step."""
     for outcome in ("easy", "hard", "normal"):
@@ -260,7 +260,7 @@ def test_finishing_a_paused_attempt_ends_it_when_paused(
     assert sessions.done(ctx, "easy").attempt.duration_s == 600
 
 
-@pytest.mark.scenario("practice-sessions", "Invalid outcome")
+# @openspec practice-sessions#invalid-outcome
 def test_invalid_outcome_leaves_the_attempt_active(ctx: Ctx, fizzbuzz: Path) -> None:
     """Invalid outcome leaves the attempt active."""
     sessions.start(ctx, "python/fizzbuzz")
@@ -270,7 +270,7 @@ def test_invalid_outcome_leaves_the_attempt_active(ctx: Ctx, fizzbuzz: Path) -> 
     assert sessions.status(ctx).active is not None
 
 
-@pytest.mark.scenario("practice-sessions", "Abandon attempt")
+# @openspec practice-sessions#abandon-attempt
 def test_abandon_an_attempt(ctx: Ctx, fizzbuzz: Path) -> None:
     """Abandon an attempt."""
     sessions.start(ctx, "python/fizzbuzz")
@@ -294,7 +294,7 @@ def test_abandon_a_named_parked_attempt(ctx: Ctx, fizzbuzz: Path) -> None:
     assert sessions.status(ctx).parked == []
 
 
-@pytest.mark.scenario("practice-sessions", "Abandon run")
+# @openspec practice-sessions#abandon-run
 def test_abandon_a_run(ctx: Ctx, fizzbuzz: Path) -> None:
     """Abandon a run."""
     sessions.start(ctx, "python/fizzbuzz")
@@ -343,7 +343,7 @@ def test_status(ctx: Ctx, fizzbuzz: Path, make_kata: MakeKata) -> None:
     assert [a.address for a in status.parked] == ["python/other"]
 
 
-@pytest.mark.scenario("kata-catalogue", "Reveal")
+# @openspec kata-catalogue#reveal
 def test_reveal(ctx: Ctx, fizzbuzz: Path) -> None:
     """Reveal."""
     sessions.start(ctx, "python/fizzbuzz")
@@ -354,7 +354,7 @@ def test_reveal(ctx: Ctx, fizzbuzz: Path) -> None:
     assert finished.attempt.revealed
 
 
-@pytest.mark.scenario("kata-catalogue", "Nothing to reveal")
+# @openspec kata-catalogue#nothing-to-reveal
 def test_nothing_to_reveal(ctx: Ctx, fizzbuzz: Path) -> None:
     """Nothing to reveal."""
     sessions.start(ctx, "python/fizzbuzz")
@@ -404,7 +404,7 @@ def test_start_shows_the_first_prompt(ctx: Ctx, concurrency: Path) -> None:
     assert sessions.describe(started.attempt) == "python/concurrency step 1/1, prompt 1/3"
 
 
-@pytest.mark.scenario("practice-sessions", "Next prompt")
+# @openspec practice-sessions#next-prompt
 def test_advance_keeps_the_clock_and_the_work(
     ctx: Ctx, concurrency: Path, clock: FixedClock
 ) -> None:
@@ -429,7 +429,7 @@ def test_advance_keeps_the_clock_and_the_work(
     ]
 
 
-@pytest.mark.scenario("practice-sessions", "Last prompt")
+# @openspec practice-sessions#last-prompt
 def test_advance_refuses_after_the_last_prompt(ctx: Ctx, concurrency: Path) -> None:
     """On the last prompt, advance suggests done."""
     sessions.start(ctx, "python/concurrency")
@@ -441,15 +441,15 @@ def test_advance_refuses_after_the_last_prompt(ctx: Ctx, concurrency: Path) -> N
     assert _active(ctx).prompt_index == 3
 
 
-@pytest.mark.scenario("practice-sessions", "Advance with nothing active")
+# @openspec practice-sessions#advance-with-nothing-active
 def test_advance_with_nothing_active(ctx: Ctx) -> None:
     """No attempt, nothing to advance."""
     with pytest.raises(MiyagiError, match="no attempt is active"):
         sessions.advance(ctx)
 
 
-@pytest.mark.scenario("practice-sessions", "Continue parked")
-@pytest.mark.scenario("practice-sessions", "Park")
+# @openspec practice-sessions#continue-parked
+# @openspec practice-sessions#park
 def test_park_and_resume_at_the_same_prompt(ctx: Ctx, concurrency: Path) -> None:
     """A parked attempt resumes at its prompt with the workspace untouched."""
     started = sessions.start(ctx, "python/concurrency")
@@ -465,7 +465,7 @@ def test_park_and_resume_at_the_same_prompt(ctx: Ctx, concurrency: Path) -> None
     assert (started.workspace / "mine.py").read_text() == "my work"
 
 
-@pytest.mark.scenario("kata-catalogue", "Reveal")
+# @openspec kata-catalogue#reveal
 def test_reveal_shows_the_current_prompt(ctx: Ctx, concurrency: Path) -> None:
     """Reveal is the reference as it stands after the current prompt."""
     sessions.start(ctx, "python/concurrency")
@@ -474,7 +474,7 @@ def test_reveal_shows_the_current_prompt(ctx: Ctx, concurrency: Path) -> None:
     assert sessions.reveal(ctx) == [("solution.py", "# after thread-local\n")]
 
 
-@pytest.mark.scenario("practice-sessions", "Finished before the last prompt")
+# @openspec practice-sessions#finished-before-the-last-prompt
 def test_done_before_the_last_prompt(ctx: Ctx, concurrency: Path) -> None:
     """Finishing early records the prompt reached."""
     sessions.start(ctx, "python/concurrency")
@@ -520,10 +520,10 @@ def test_tests_run_in_the_workspace(ctx: Ctx, concurrency: Path, fake_tests: Fak
     assert fake_tests.runs[0] == (started.test_command, started.workspace)
 
 
-@pytest.mark.scenario("practice-sessions", "Advance on failing tests")
-@pytest.mark.scenario("practice-sessions", "Done on failing tests")
-@pytest.mark.scenario("practice-sessions", "Forced")
-@pytest.mark.scenario("practice-sessions", "Wrong needs no green")
+# @openspec practice-sessions#advance-on-failing-tests
+# @openspec practice-sessions#done-on-failing-tests
+# @openspec practice-sessions#forced
+# @openspec practice-sessions#wrong-needs-no-green
 def test_advance_and_done_refuse_on_failing_tests(
     ctx: Ctx, concurrency: Path, fake_tests: FakeTests
 ) -> None:

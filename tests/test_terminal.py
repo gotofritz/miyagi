@@ -24,9 +24,9 @@ class FakeRun:
         return subprocess.CompletedProcess(args, self.returncode, "", "socket refused")
 
 
-@pytest.mark.scenario("terminal-integration", "Inside cmux")
-@pytest.mark.scenario("terminal-integration", "Elsewhere")
-@pytest.mark.scenario("terminal-integration", "Turned off")
+# @openspec terminal-integration#inside-cmux
+# @openspec terminal-integration#elsewhere
+# @openspec terminal-integration#turned-off
 @pytest.mark.parametrize(
     ("env", "kind"),
     [
@@ -40,7 +40,7 @@ def test_detect_picks_cmux_from_its_workspace_variable(env: dict[str, str], kind
     assert isinstance(detect(env), kind)
 
 
-@pytest.mark.scenario("terminal-integration", "Elsewhere")
+# @openspec terminal-integration#elsewhere
 def test_plain_does_nothing_and_succeeds() -> None:
     """Outside a known terminal every action is a no-op."""
     plain = Plain()
@@ -53,8 +53,8 @@ def test_plain_does_nothing_and_succeeds() -> None:
     assert plain.clear_status() is None
 
 
-@pytest.mark.scenario("terminal-integration", "Open a pane")
-@pytest.mark.scenario("terminal-integration", "Status")
+# @openspec terminal-integration#open-a-pane
+# @openspec terminal-integration#status
 def test_cmux_commands() -> None:
     """Each action is one `cmux` argument list, the folder shell-quoted in `cd`."""
     run = FakeRun()
@@ -82,7 +82,7 @@ def test_cmux_commands() -> None:
     ]
 
 
-@pytest.mark.scenario("terminal-integration", "cmux missing")
+# @openspec terminal-integration#cmux-missing
 @pytest.mark.parametrize(
     ("run", "reason"),
     [
