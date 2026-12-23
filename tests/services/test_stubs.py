@@ -4,8 +4,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 from miyagi.services.stubs import python_stub, script_dependencies, structure_test
 
 REFERENCE = '''\
@@ -88,7 +86,7 @@ class Pool:
 '''
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Stubs from the reference")
+# @openspec prompt-scaffolding#stubs-from-the-reference
 def test_signatures_and_docstrings_stay_bodies_go() -> None:
     """Every def keeps its signature and docstring; variables stay; bodies and main go."""
     assert python_stub(REFERENCE) == EXPECTED
@@ -159,10 +157,10 @@ def _pytest(folder: Path) -> subprocess.CompletedProcess[str]:
     )
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Missing function")
-@pytest.mark.scenario("prompt-scaffolding", "Different parameters")
-@pytest.mark.scenario("prompt-scaffolding", "Technique used")
-@pytest.mark.scenario("prompt-scaffolding", "Stubs alone")
+# @openspec prompt-scaffolding#missing-function
+# @openspec prompt-scaffolding#different-parameters
+# @openspec prompt-scaffolding#technique-used
+# @openspec prompt-scaffolding#stubs-alone
 def test_structure_test_passes_the_reference_and_fails_the_stub(tmp_path: Path) -> None:
     """Only what this prompt adds is required; the stub fails it, other spellings pass."""
     source = structure_test([("threads.py", THREADS)], previous=[("seq.py", SEQUENTIAL)])

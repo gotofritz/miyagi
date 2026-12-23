@@ -148,20 +148,29 @@ Required flow:
 
 ### Scenarios and tests
 
-Every scenario in `openspec/specs/` has at least one test tagged with it:
+Every scenario in `openspec/specs/` has at least one test that references it
+in a comment, the convention proposed in
+[OpenSpec#900](https://github.com/Fission-AI/OpenSpec/issues/900):
 
 ```python
-@pytest.mark.scenario("practice-log", "Run logged")
+# @openspec practice-log#run-logged
 def test_completed_run_is_logged(...) -> None:
 ```
 
+A reference is `<capability>#<scenario>`, each part slugified (lower case,
+every run of other characters one hyphen). When two requirements of a
+capability share a scenario name, use `<capability>#<requirement>#<scenario>`.
+One reference per line; a test may have several.
+
 `make scenarios` (part of `make qa`) reads the specs through `openspec show
---json` and fails on a scenario with no test, a tag
-naming no scenario, or a scenario name used twice in one spec. Scenarios in
+--json` and fails on a scenario with no test, a reference that names no
+scenario or more than one, or a scenario name used twice in one requirement;
+for an untested scenario it prints the comment to add. Scenarios in
 `openspec/changes/` are proposals and are not checked: archive a change once
 it is built (`openspec archive <change>`), which moves its scenarios into
-`openspec/specs/`, and tag their tests in the same PR. When you change a
-scenario, change its tags; when you remove one, remove them.
+`openspec/specs/`, and reference them from their tests in the same PR. When
+you rename a scenario, change its references; when you remove one, remove
+them.
 
 `make test ARGS="<path or -k expr>"` is the fast loop: plain pytest, no
 coverage. `make qa` runs the whole suite through `make test-cov`, which fails

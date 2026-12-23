@@ -34,7 +34,7 @@ def _prompt(path: Path, step: str) -> Path:
     return path / "steps" / step / "prompts" / f"01-{step[3:]}"
 
 
-@pytest.mark.scenario("prompt-scaffolding", "All pass")
+# @openspec prompt-scaffolding#all-pass
 def test_all_pass(ctx: Ctx, make_kata: MakeKata) -> None:
     """Every reference passes its step's tests."""
     tiny(make_kata, references={"01-one": "ok", "02-two": "ok"})
@@ -95,7 +95,7 @@ def test_no_test_command_is_refused(ctx: Ctx, make_kata: MakeKata) -> None:
         verify(ctx, "sh/tiny")
 
 
-@pytest.mark.scenario("prompt-scaffolding", "A prompt fails")
+# @openspec prompt-scaffolding#a-prompt-fails
 def test_each_prompt_is_verified_on_top_of_the_ones_before(
     ctx: Ctx, make_kata: MakeKata, make_prompts: Callable[..., list[Path]]
 ) -> None:
@@ -133,8 +133,8 @@ def test_run_a_prompt_without_its_reference(ctx: Ctx, make_kata: MakeKata) -> No
 SCRIPT = '# /// script\n# dependencies = ["httpx", "rich>=13"]\n# ///\n\nimport httpx\n'
 
 
-@pytest.mark.scenario("prompt-scaffolding", "A reference that needs httpx")
-@pytest.mark.scenario("prompt-scaffolding", "A test command of the author's own")
+# @openspec prompt-scaffolding#a-reference-that-needs-httpx
+# @openspec prompt-scaffolding#a-test-command-of-the-author-s-own
 @pytest.mark.parametrize(
     ("language", "command", "references", "expected"),
     [

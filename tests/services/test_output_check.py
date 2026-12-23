@@ -4,8 +4,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 from miyagi.services.output_check import normalise, output_test
 
 
@@ -18,7 +16,7 @@ def test_normalise_sorts_lines_and_masks_numbers() -> None:
     ]
 
 
-@pytest.mark.scenario("prompt-scaffolding", "Concurrent order and timings")
+# @openspec prompt-scaffolding#concurrent-order-and-timings
 def test_output_test_passes_on_the_same_lines_in_another_order(tmp_path: Path) -> None:
     """The generated test runs the practiser's script and compares normalised output."""
     reference = "Read 10 from a.com\nRead 12 from b.com\nTook 1.2 s\n"

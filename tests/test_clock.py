@@ -3,8 +3,6 @@
 from datetime import UTC, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-import pytest
-
 from miyagi.clock import FixedClock, SystemClock, from_text, local, to_text
 
 
@@ -40,7 +38,7 @@ def test_text_round_trip_is_utc() -> None:
     assert from_text("2026-12-01T18:00:07Z") == datetime(2026, 12, 1, 18, 0, 7, tzinfo=UTC)
 
 
-@pytest.mark.scenario("practice-log", "Time zone change")
+# @openspec practice-log#time-zone-change
 def test_local_time_follows_the_zone() -> None:
     """A run logged at 18:00 in Berlin shows as 17:00 in London."""
     logged = to_text(datetime(2026, 12, 1, 18, 0, tzinfo=ZoneInfo("Europe/Berlin")))

@@ -26,8 +26,8 @@ def _run_through(ctx: Ctx, clock: FixedClock, *outcomes: str) -> None:
         sessions.done(ctx, outcome, note=f"note {outcome}")
 
 
-@pytest.mark.scenario("practice-log", "Run logged")
-@pytest.mark.scenario("practice-log", "Wrong counts")
+# @openspec practice-log#run-logged
+# @openspec practice-log#wrong-counts
 def test_completed_run_is_logged(ctx: Ctx, fizzbuzz: Path, clock: FixedClock) -> None:
     """Completed run is logged."""
     _run_through(ctx, clock, "wrong", "easy")
@@ -54,7 +54,7 @@ def test_completed_run_is_logged(ctx: Ctx, fizzbuzz: Path, clock: FixedClock) ->
     assert (first.note, first.revealed, first.reported_by) == ("note wrong", False, "user")
 
 
-@pytest.mark.scenario("practice-log", "Forgot the timer")
+# @openspec practice-log#forgot-the-timer
 def test_add_after_the_fact(ctx: Ctx, fizzbuzz: Path, clock: FixedClock) -> None:
     """Add after the fact."""
     run = log.add(ctx, "python/fizzbuzz", "easy", duration_s=25 * 60, note="no timer")
@@ -82,7 +82,7 @@ def test_add_refuses_a_bad_outcome_or_duration(ctx: Ctx, fizzbuzz: Path) -> None
     assert log.history(ctx) == []
 
 
-@pytest.mark.scenario("practice-log", "Fix a step outcome")
+# @openspec practice-log#fix-a-step-outcome
 def test_fix_a_step_outcome(ctx: Ctx, fizzbuzz: Path, clock: FixedClock) -> None:
     """Fix a step outcome."""
     _run_through(ctx, clock, "easy", "hard")
@@ -116,7 +116,7 @@ def test_edit_refuses_what_it_cannot_find(ctx: Ctx, fizzbuzz: Path, clock: Fixed
         log.edit(ctx, f"{run.id}.1", outcome="meh")
 
 
-@pytest.mark.scenario("practice-log", "Delete a run")
+# @openspec practice-log#delete-a-run
 def test_delete_a_run(ctx: Ctx, fizzbuzz: Path) -> None:
     """Delete a run."""
     run = log.add(ctx, "python/fizzbuzz", "easy", duration_s=60)
@@ -138,7 +138,7 @@ def test_delete_refuses_a_run_in_progress(ctx: Ctx, fizzbuzz: Path) -> None:
         log.delete(ctx, run_id)
 
 
-@pytest.mark.scenario("practice-log", "Kata history")
+# @openspec practice-log#kata-history
 def test_history_newest_first_selected_and_limited(
     ctx: Ctx, make_kata: MakeKata, clock: FixedClock
 ) -> None:
@@ -161,7 +161,7 @@ def test_history_newest_first_selected_and_limited(
     assert log.history(ctx, "go") == []
 
 
-@pytest.mark.scenario("practice-log", "Kata summary")
+# @openspec practice-log#kata-summary
 def test_kata_summary(ctx: Ctx, fizzbuzz: Path, clock: FixedClock) -> None:
     """Kata summary."""
     for minutes, outcome in ((20, "hard"), (40, "normal"), (30, "easy")):
@@ -208,7 +208,7 @@ def test_deleted_kata_history_is_marked(ctx: Ctx, fizzbuzz: Path) -> None:
     assert run.deleted
 
 
-@pytest.mark.scenario("practice-log", "Stopped early")
+# @openspec practice-log#stopped-early
 def test_step_stopped_early_shows_prompts_reached(
     ctx: Ctx, make_kata: MakeKata, make_prompts: Callable[..., list[Path]], clock: FixedClock
 ) -> None:

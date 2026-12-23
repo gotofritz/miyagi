@@ -91,7 +91,7 @@ def test_init_here(
     assert (tmp_path / "katas").is_dir()
 
 
-@pytest.mark.scenario("kata-catalogue", "No instance")
+# @openspec kata-catalogue#no-instance
 def test_no_instance(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -116,7 +116,7 @@ def test_instance_from_the_environment(
     assert cli.main(["list"]) == 0
 
 
-@pytest.mark.scenario("kata-catalogue", "Show")
+# @openspec kata-catalogue#show
 def test_catalogue_commands(run: Run, instance: Instance) -> None:
     """New, step, list, show, check, mv and rm."""
     created = run(
@@ -163,7 +163,7 @@ def test_catalogue_commands(run: Run, instance: Instance) -> None:
     assert "fizzbuzz" not in run("list").out
 
 
-@pytest.mark.scenario("kata-catalogue", "Declined")
+# @openspec kata-catalogue#declined
 def test_rm_asks_first(run: Run, make_kata: MakeKata, monkeypatch: pytest.MonkeyPatch) -> None:
     """Rm deletes only on yes."""
     make_kata("python/a", kata_id="k1")
@@ -190,8 +190,8 @@ def test_rm_with_no_terminal_declines(
     assert "Nothing deleted" in run("rm", "python/a").out
 
 
-@pytest.mark.scenario("kata-catalogue", "Invalid kata")
-@pytest.mark.scenario("kata-catalogue", "Both forms")
+# @openspec kata-catalogue#invalid-kata
+# @openspec kata-catalogue#both-forms
 def test_check_reports_problems(run: Run, make_kata: MakeKata, instance: Instance) -> None:
     """Check names the folder at fault and exits non-zero; others warn and go on."""
     make_kata("python/a", kata_id="k1", steps=("01-x", "02-evaluate"))
@@ -206,8 +206,8 @@ def test_check_reports_problems(run: Run, make_kata: MakeKata, instance: Instanc
     assert "skipping" in listed.err
 
 
-@pytest.mark.scenario("practice-sessions", "Timebox spent")
-@pytest.mark.scenario("practice-sessions", "Status with nothing active")
+# @openspec practice-sessions#timebox-spent
+# @openspec practice-sessions#status-with-nothing-active
 def test_session_commands(run: Run, make_kata: MakeKata, clock: FixedClock) -> None:
     """Start, pause, resume, park, status, reveal, done and abandon."""
     path = make_kata("python/fizzbuzz", kata_id="k1", steps=("01-parse", "02-evaluate"))
@@ -247,7 +247,7 @@ def test_session_commands(run: Run, make_kata: MakeKata, clock: FixedClock) -> N
     assert run("abandon").code == 1
 
 
-@pytest.mark.scenario("practice-sessions", "Terminal closed")
+# @openspec practice-sessions#terminal-closed
 def test_attempt_survives_a_new_process(instance: Instance, make_kata: MakeKata) -> None:
     """An attempt started in one process is still running in the next."""
     make_kata("python/fizzbuzz", kata_id="k1")
@@ -268,8 +268,8 @@ def test_attempt_survives_a_new_process(instance: Instance, make_kata: MakeKata)
     assert "Active: python/fizzbuzz step 1/1" in miyagi("status")
 
 
-@pytest.mark.scenario("practice-log", "Missing duration")
-@pytest.mark.scenario("practice-log", "Empty")
+# @openspec practice-log#missing-duration
+# @openspec practice-log#empty
 def test_log_commands(run: Run, make_kata: MakeKata, clock: FixedClock) -> None:
     """Log add, history, edit, rm and stats."""
     make_kata("python/fizzbuzz", kata_id="k1")
@@ -302,7 +302,7 @@ def test_log_commands(run: Run, make_kata: MakeKata, clock: FixedClock) -> None:
     assert run("log", "rm", "1", "--yes").code == 1
 
 
-@pytest.mark.scenario("kata-catalogue", "Delete")
+# @openspec kata-catalogue#delete
 def test_log_shows_deleted_katas(run: Run, make_kata: MakeKata) -> None:
     """History of a deleted kata is marked."""
     make_kata("python/fizzbuzz", kata_id="k1")
@@ -322,7 +322,7 @@ def test_log_rm_asks_first(run: Run, make_kata: MakeKata, monkeypatch: pytest.Mo
     assert "easy" in run("log").out
 
 
-@pytest.mark.scenario("practice-schedule", "Nothing due")
+# @openspec practice-schedule#nothing-due
 def test_next(run: Run, make_kata: MakeKata, clock: FixedClock) -> None:
     """Next lists what to do, or says when the next kata is due."""
     make_kata("python/a", kata_id="k1", steps=("01-x", "02-y"))
@@ -345,7 +345,7 @@ def test_next(run: Run, make_kata: MakeKata, clock: FixedClock) -> None:
     assert "due since" in run("next", "rust").out
 
 
-@pytest.mark.scenario("practice-schedule", "Show")
+# @openspec practice-schedule#show
 def test_show_with_history(run: Run, make_kata: MakeKata, clock: FixedClock) -> None:
     """Show includes the schedule and a run in progress."""
     make_kata("python/a", kata_id="k1", steps=("01-x", "02-y"))
@@ -362,7 +362,7 @@ def test_show_with_history(run: Run, make_kata: MakeKata, clock: FixedClock) -> 
     assert "1 run" in listed.out
 
 
-@pytest.mark.scenario("kata-catalogue", "Step without prompts")
+# @openspec kata-catalogue#step-without-prompts
 def test_show_a_step_without_prompts(run: Run, make_kata: MakeKata, instance: Instance) -> None:
     """A step with no prompts yet says so."""
     make_kata("python/a", kata_id="k1", steps=("01-x", "02-y"))
@@ -407,8 +407,8 @@ def configured(instance: Instance) -> Instance:
     return instance
 
 
-@pytest.mark.scenario("prompt-scaffolding", "All pass")
-@pytest.mark.scenario("prompt-scaffolding", "A prompt fails")
+# @openspec prompt-scaffolding#all-pass
+# @openspec prompt-scaffolding#a-prompt-fails
 def test_verify_reports_each_step(run: Run, make_kata: MakeKata) -> None:
     """Verify prints pass or fail per step, with failing output, and exits non-zero on a fail."""
     path = make_kata("sh/count", kata_id="k1", steps=("01-counter", "02-late"))
@@ -430,7 +430,7 @@ def test_verify_reports_each_step(run: Run, make_kata: MakeKata) -> None:
     assert "step 2 late/late: FAIL" in failing.out
 
 
-@pytest.mark.scenario("llm-providers", "Check")
+# @openspec llm-providers#check
 def test_llm_check(run: Run, instance: Instance) -> None:
     """A working complete and an unreachable hint: shown as such, exit non-zero."""
     (instance.root / ".miyagi" / "settings.toml").write_text(
@@ -452,10 +452,10 @@ def test_llm_check(run: Run, instance: Instance) -> None:
     assert "unreachable" in lines[1]
 
 
-@pytest.mark.scenario("kata-catalogue", "Show")
-@pytest.mark.scenario("kata-catalogue", "Show prompts")
-@pytest.mark.scenario("practice-log", "Stopped early")
-@pytest.mark.scenario("practice-sessions", "Prompt shown")
+# @openspec kata-catalogue#show
+# @openspec kata-catalogue#show-prompts
+# @openspec practice-log#stopped-early
+# @openspec practice-sessions#prompt-shown
 def test_steps_made_of_prompts(
     run: Run, make_kata: MakeKata, make_prompts: Callable[..., list[Path]], clock: FixedClock
 ) -> None:
@@ -479,9 +479,9 @@ def test_steps_made_of_prompts(
     assert "2/3 prompts" in run("log").out
 
 
-@pytest.mark.scenario("prompt-scaffolding", "From inside the step")
-@pytest.mark.scenario("prompt-scaffolding", "Complete")
-@pytest.mark.scenario("prompt-scaffolding", "Tests that fail")
+# @openspec prompt-scaffolding#from-inside-the-step
+# @openspec prompt-scaffolding#complete
+# @openspec prompt-scaffolding#tests-that-fail
 def test_prompt_add_and_complete(
     run: Run, configured: Instance, make_kata: MakeKata, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -559,8 +559,8 @@ class FakeTerminal(Plain):
         return self.failure
 
 
-@pytest.mark.scenario("terminal-pane", "Start opens a pane")
-@pytest.mark.scenario("terminal-pane", "No pane")
+# @openspec terminal-pane#start-opens-a-pane
+# @openspec terminal-pane#no-pane
 def test_start_opens_a_pane_in_the_workspace(
     run: Run, make_kata: MakeKata, instance: Instance
 ) -> None:
@@ -575,7 +575,7 @@ def test_start_opens_a_pane_in_the_workspace(
     assert terminal.panes == [instance.work_dir / "python/fizzbuzz"]
 
 
-@pytest.mark.scenario("terminal-pane", "cmux fails")
+# @openspec terminal-pane#cmux-fails
 def test_a_pane_that_fails_does_not_fail_start(run: Run, make_kata: MakeKata) -> None:
     """The terminal's reason is one line on stderr; `start` still succeeds."""
     make_kata("python/fizzbuzz", kata_id="k1")
@@ -587,8 +587,8 @@ def test_a_pane_that_fails_does_not_fail_start(run: Run, make_kata: MakeKata) ->
     assert "running" in run("status").out
 
 
-@pytest.mark.scenario("terminal-pane", "Active attempt")
-@pytest.mark.scenario("terminal-pane", "No terminal")
+# @openspec terminal-pane#active-attempt
+# @openspec terminal-pane#no-terminal
 def test_pane_on_demand(run: Run, make_kata: MakeKata, instance: Instance) -> None:
     """`pane` opens one for the active attempt or a named kata; it says why it cannot."""
     make_kata("python/fizzbuzz", kata_id="k1")
@@ -609,8 +609,8 @@ def test_pane_on_demand(run: Run, make_kata: MakeKata, instance: Instance) -> No
     assert "no way to open a pane" in plain.err
 
 
-@pytest.mark.scenario("practice-sessions", "Abandon and restart the step")
-@pytest.mark.scenario("practice-sessions", "Abandon and restart the run")
+# @openspec practice-sessions#abandon-and-restart-the-step
+# @openspec practice-sessions#abandon-and-restart-the-run
 def test_abandon_and_restart(run: Run, make_kata: MakeKata, instance: Instance) -> None:
     """`--restart` starts the kata again: the same step, or with `--run` a new run."""
     make_kata("python/fizzbuzz", kata_id="k1", steps=("01-parse", "02-evaluate"))
@@ -631,8 +631,8 @@ def test_abandon_and_restart(run: Run, make_kata: MakeKata, instance: Instance) 
     assert len(terminal.panes) == 1
 
 
-@pytest.mark.scenario("practice-sessions", "Passing")
-@pytest.mark.scenario("practice-sessions", "Test with nothing active")
+# @openspec practice-sessions#passing
+# @openspec practice-sessions#test-with-nothing-active
 def test_test_runs_the_prompts_tests(
     run: Run, make_kata: MakeKata, instance: Instance, fake_tests: FakeTests
 ) -> None:

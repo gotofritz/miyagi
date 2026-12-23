@@ -53,9 +53,6 @@ packages = ["src/miyagi"]
 "src" = ""
 
 [tool.pytest.ini_options]
-markers = [
-  "scenario(capability, name): the openspec/specs scenario this test covers (see make scenarios)"
-]
 pythonpath = ["src", "tests"]
 testpaths = ["tests"]
 

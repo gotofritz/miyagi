@@ -27,7 +27,7 @@ def write_settings(instance: Instance, text: str) -> None:
     (instance.root / ".miyagi" / "settings.toml").write_text(text)
 
 
-@pytest.mark.scenario("llm-providers", "Cloud for completion, local for hints")
+# @openspec llm-providers#cloud-for-completion-local-for-hints
 def test_cloud_for_generation_local_for_hints(instance: Instance) -> None:
     """Each job gets the provider its section names, with the job's default timeout."""
     write_settings(instance, BOTH)
@@ -42,7 +42,7 @@ def test_cloud_for_generation_local_for_hints(instance: Instance) -> None:
     assert (hint.base_url, hint.timeout_s) == (LOCAL, 20)
 
 
-@pytest.mark.scenario("llm-providers", "Not configured")
+# @openspec llm-providers#not-configured
 def test_not_configured_shows_how_to_set_one(instance: Instance) -> None:
     """No settings, or no section for the job: say so and show an example."""
     with pytest.raises(MiyagiError, match=r"no provider is configured for `complete`") as caught:
@@ -73,7 +73,7 @@ def test_invalid_settings_are_refused(instance: Instance, text: str, message: st
         settings_for(instance, "complete")
 
 
-@pytest.mark.scenario("llm-providers", "Missing key")
+# @openspec llm-providers#missing-key
 def test_missing_key_names_the_variable(instance: Instance) -> None:
     """The key comes from the environment; an unset variable is named, and nothing is sent."""
     write_settings(instance, BOTH + '\n[other]\nkind = "x"\n')

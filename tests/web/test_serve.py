@@ -29,7 +29,7 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
-@pytest.mark.scenario("web-ui", "Serve")
+# @openspec web-ui#serve
 def test_serve_binds_to_loopback_on_7531(instance: Instance, calls: list[dict[str, Any]]) -> None:
     """The default is 127.0.0.1:7531."""
     assert serve.DEFAULT_PORT == 7531
@@ -50,7 +50,7 @@ def test_serve_through_the_cli(
     assert f"http://127.0.0.1:{port}/" in capsys.readouterr().out
 
 
-@pytest.mark.scenario("web-ui", "Port taken")
+# @openspec web-ui#port-taken
 def test_port_taken(
     instance: Instance, calls: list[dict[str, Any]], capsys: pytest.CaptureFixture[str]
 ) -> None:
