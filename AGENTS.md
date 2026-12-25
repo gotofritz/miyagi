@@ -13,7 +13,8 @@
 
 - Use `gh` for all GitHub operations
 - Use openspec for project specifications
-- Use `make` for workflow discovery (`make help` lists every target); tasks live in `Makefile`
+- Use `make` for workflow discovery (`make help` lists every target); the shared
+  ones live in `mk/`, managed by frip, and this repository's own in `Makefile`
 - Run commands from project root
 
 ## Architecture
@@ -341,7 +342,7 @@ source .venv/bin/activate
 
 ## Enforcement
 
-- Pre-commit enabled (`make install` sets it up): commitizen on commit
+- Pre-commit enabled (`make setup` sets it up): commitizen on commit
   messages, `make qa` on Python changes
 - CI via GitHub Actions: `make qa`, a weekly dependency audit, and the PR
   title check
