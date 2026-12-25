@@ -22,7 +22,7 @@ miyagi prepares katas, times your practice, records how it went and tells
 you what to practise next. You practise in your own editor and shell; miyagi
 never runs your work.
 
-Install it once with `uv tool install .` (from a clone of this repository).
+Install it once with `make install`, from a clone of this repository.
 
 ### Instances and katas
 
@@ -194,7 +194,7 @@ Needs [uv](https://docs.astral.sh/uv/) (Python 3.14 comes through it) and
 which `make scenarios` uses to read the specs.
 
 ```bash
-make install   # dependencies from uv.lock, and the pre-commit hooks
+make setup     # dependencies from uv.lock, and the pre-commit hooks
 make help      # every target
 make qa        # lint, type check, scenario check, tests with coverage: what CI runs
 make scenarios # every openspec/specs scenario has a test with an @openspec reference
@@ -202,6 +202,10 @@ make scenarios # every openspec/specs scenario has a test with an @openspec refe
 
 Releases: `make release` starts a release branch with the next version and its
 `CHANGELOG.md` section; CI tags `v<version>` when its PR merges.
+
+The targets every Python repository shares are in `mk/common.mk` and
+`mk/python.mk`, kept in step by [frip](https://github.com/gotofritz/fripouille);
+`Makefile` holds this repository's settings and own targets.
 
 ## Repository settings
 
@@ -277,7 +281,7 @@ each new repository.
 6. **Merge it.** The merge applies the plan. From then on nothing, the owner
    included, pushes to `main` directly: every change goes through a pull
    request whose checks pass.
-7. **Locally**: `make install`, then `make qa`.
+7. **Locally**: `make setup`, then `make qa`.
 8. **By hand on GitHub**, which the Terraform does not cover: turn on
    *Private vulnerability reporting* (`SECURITY.md` points to it) and
    Dependabot alerts, under Settings, Advanced Security.
