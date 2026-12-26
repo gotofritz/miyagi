@@ -1,11 +1,9 @@
 name: Terraform
 
-# infra/ is the repository's settings on GitHub. A pull request that changes it
-# gets a plan in its run summary; the merge to main applies it. Nothing else
-# applies it. Not a required check, so the path filter cannot leave a PR
-# waiting.
+# infra/ is the repository's settings on GitHub. A pull request that
+# changes it gets a plan; the merge to main applies it. Nothing else applies it.
 #
-# Setup the workflow needs (README.md, "Using this repository as a template"):
+# Setup the workflow needs (infra/README.md has the steps):
 #   secrets   TF_GITHUB_TOKEN  fine-grained token, Administration read/write on
 #                              this repository only
 #             TF_API_TOKEN     HCP Terraform team or user token
@@ -23,7 +21,7 @@ permissions:
 
 # One run at a time against the state; a newer apply waits, never cancels one.
 concurrency:
-  group: terraform
+  group: terraform-github
   cancel-in-progress: false
 
 env:
@@ -53,6 +51,8 @@ jobs:
       - run: terraform init -input=false
       - run: terraform validate
       - name: Plan
+        # Named, so it runs with pipefail: a failed plan must not pass through tee.
+        shell: bash
         run: terraform plan -input=false -no-color | tee "$RUNNER_TEMP/plan.txt"
       - name: Show the plan in the run summary
         if: always()

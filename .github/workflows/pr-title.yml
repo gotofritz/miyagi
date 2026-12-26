@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The job name is the required check in infra/repository.tf.
+  # The job name is the required check in infra/main.tf.
   lint-title:
     name: Conventional Commit title
     runs-on: ubuntu-latest

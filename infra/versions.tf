@@ -1,4 +1,5 @@
 terraform {
+  # 1.7 for `for_each` on an import block (imports.tf).
   required_version = ">= 1.7"
 
   # State lives in HCP Terraform so CI and a laptop share it. The workspace
@@ -11,12 +12,12 @@ terraform {
   required_providers {
     github = {
       source  = "integrations/github"
-      version = "~> 6.0"
+      version = "~> 6.6"
     }
   }
 }
 
-# Authenticates with the token in GITHUB_TOKEN.
+# The token comes from GITHUB_TOKEN (`export GITHUB_TOKEN=$(gh auth token)`).
 provider "github" {
   owner = "gotofritz"
 }
