@@ -1,8 +1,11 @@
 name: PR title
 
-# PRs are squash-merged, so the title becomes the commit subject on main.
-# commit-msg hooks never see it, so this checks it against Conventional
-# Commits, again whenever the title is edited.
+# Pull requests are squash-merged, so the title becomes the commit on main.
+# Commit hooks never see it, so this checks that it is a Conventional Commit,
+# again whenever it is edited.
+#
+# This file is a unit that frip shares between repositories, github/pr-title:
+# it names none of them.
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
@@ -15,24 +18,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The job name is the required check in infra/main.tf.
-  lint-title:
+  title:
+    # The name is the check a repository can require in infra/main.tf.
     name: Conventional Commit title
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
+      # No checkout: the title is the only input.
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.7"
-          enable-cache: true
+          enable-cache: false
 
       # The title comes in through env, never spliced into the script.
       - name: Check the title with commitizen
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: uv run --locked --only-group dev cz check --message "$PR_TITLE"
+        run: uvx --from "commitizen==4.20.1" cz check --message "$PR_TITLE"
