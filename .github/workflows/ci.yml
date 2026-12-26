@@ -19,7 +19,7 @@ concurrency:
 # Actions are pinned to commit SHAs; Dependabot updates the SHA and the
 # version comment together.
 jobs:
-  # The job name is the required check in infra/repository.tf.
+  # The job name is the required check in infra/main.tf.
   qa:
     name: make qa
     runs-on: ubuntu-latest
