@@ -344,7 +344,8 @@ source .venv/bin/activate
 
 - Pre-commit enabled (`make setup` sets it up): commitizen on commit
   messages, `make qa` on Python changes
-- CI via GitHub Actions: `make qa`, a weekly dependency audit, and the PR
+- CI via GitHub Actions: `make qa`, a dependency audit (`audit-python.yml`, shared
+  between repositories and managed by frip, also run weekly), and the PR
   title check
 - Repository settings live in `infra/` (Terraform, state in HCP Terraform):
   change a setting there, not on GitHub. A PR that touches it gets a plan from
