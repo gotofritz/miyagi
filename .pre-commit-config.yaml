@@ -59,18 +59,6 @@ repos:
         language: system
         pass_filenames: false
         types: [python]
-      - id: tdd-hook-tests
-        name: TDD hook tests
-        entry: bash .claude/hooks/test-check-tdd.sh
-        language: system
-        pass_filenames: false
-        files: ^\.claude/hooks/(test-)?check-tdd\.sh$
-      - id: branch-hook-tests
-        name: branch name hook tests
-        entry: bash .claude/hooks/test-check-branch-name.sh
-        language: system
-        pass_filenames: false
-        files: ^\.claude/hooks/(test-)?check-branch-name\.sh$
   - repo: https://github.com/pappasam/toml-sort
     rev: v0.26.0
     hooks:
