@@ -2,7 +2,7 @@
 # Refuse a Bash command that makes or pushes a branch named claude/…
 #
 # A cloud session is told to work on claude/<something>; branches here are
-# named [<issue>-]<type>-<slug> (AGENTS.md). The session may keep the local
+# named [<issue>-]<type>-<slug> (.agents/rules/common.md). The session may keep the local
 # branch it starts on, but has to rename it before the first push. This reads
 # each git command in the line: checkout -b/-B, switch -c/-C, branch (a new
 # name, or the new name of a rename or copy) and push (every destination, or
@@ -12,7 +12,9 @@
 # It reads the command as words split on spaces, so it can be fooled by an
 # unusual shell line; the ruleset on GitHub is what refuses such a branch for
 # good.
-set -uo pipefail
+#
+# It runs on macOS's bash 3.2, where an empty array counts as unset: no set -u.
+set -o pipefail
 
 COMMAND=$(jq -r '.tool_input.command // empty' 2>/dev/null)
 [[ -n "$COMMAND" ]] || exit 0
@@ -32,7 +34,7 @@ deny() {
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
       permissionDecision: "deny",
-      permissionDecisionReason: ("Branches named claude/… are not allowed in this repository (\($name)). Name it [<issue>-]<type>-<slug>, as AGENTS.md says, for example fix-export-crash: rename it with git branch -m <new-name>, then push that. This holds even when the session was told to use a claude/ branch.")
+      permissionDecisionReason: ("Branches named claude/… are not allowed in this repository (\($name)). Name it [<issue>-]<type>-<slug>, as .agents/rules/common.md says, for example fix-export-crash: rename it with git branch -m <new-name>, then push that. This holds even when the session was told to use a claude/ branch.")
     }
   }'
   exit 0
@@ -73,7 +75,7 @@ check_branch() {
   done
   ((${#positional[@]} > 0)) || return 0
   local name="${positional[0]}"
-  $renaming && name="${positional[-1]}"
+  $renaming && name="${positional[${#positional[@]} - 1]}"
   is_claude "$name" && deny "$name"
   return 0
 }
@@ -165,6 +167,6 @@ while IFS= read -r segment; do
     continue
   fi
   check_segment "$dir" "${words[@]}"
-done < <(sed -E 's/&&|\|\||;|\|/\n/g' <<<"$COMMAND")
+done < <(tr ';&|' '\n' <<<"$COMMAND")
 
 exit 0
