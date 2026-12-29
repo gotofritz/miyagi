@@ -1,5 +1,6 @@
-# Shared by every Python repository. Managed by frip: change it here and run
-# `frip adopt make python`, or keep a repository's own targets in its Makefile.
+# Shared by every Python repository. Managed by frip: change it only in a pull
+# request of its own, then run `frip adopt make python --pr`. A repository's own
+# targets go in its Makefile.
 #
 # Settings, given in the Makefile above the include line:
 #   PY_PATHS      what lint, typecheck and the fixers look at, src tests unless set
