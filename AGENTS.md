@@ -125,8 +125,5 @@ When that merges, CI tags `v<version>` and publishes the GitHub release.
   page, the kata format) updates `docs/user-guide.md`.
 - `cz check` runs on commit messages and PR titles. It checks the format only.
 - `make setup` installs the pre-commit hooks, which run `make qa` on Python changes.
-- frip manages `mk/`, `infra/` except `main.tf` and `imports.tf`, and the workflows
-  `audit-python.yml`, `pr-title.yml` and `terraform.yml`: don't edit them here. This
-  repository's own make targets go in `Makefile`.
 - The repository's settings are in `infra/main.tf` (Terraform): change them there, not
   on GitHub. A PR that touches it gets a plan, and the merge to `main` applies it.
