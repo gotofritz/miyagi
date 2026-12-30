@@ -116,7 +116,8 @@ def test_completed_run_is_logged(...) -> None:
 
 The version in `pyproject.toml` is the only one. Never edit it by hand: `make
 release` runs `cz bump` on a new branch, with the `CHANGELOG.md` section, for a PR.
-When that merges, CI tags `v<version>` and publishes the GitHub release.
+When that merges and CI has passed, `release-python.yml` tags `v<version>` and
+publishes the GitHub release.
 
 ## Only here
 

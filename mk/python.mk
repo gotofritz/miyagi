@@ -6,12 +6,15 @@
 #   PY_PATHS      what lint, typecheck and the fixers look at, src tests unless set
 #   COV           the package or folder whose coverage is measured, src unless set
 #   COVERAGE_MIN  the lowest coverage test-cov accepts, in percent
+#   RELEASE_PREFIX  what stands before the version in a release's tag, v unless set:
+#                 the same as in tag_format of [tool.commitizen]
 
-.PHONY: setup lint lint-fix fmt typecheck test test-cov coverage-html coverage-badge audit qa
+.PHONY: setup lint lint-fix fmt typecheck test test-cov coverage-html coverage-badge audit release qa
 
 PY_PATHS ?= src tests
 COV ?= src
 COVERAGE_MIN ?= 85
+RELEASE_PREFIX ?= v
 
 # Extra pytest arguments, e.g. make test ARGS="tests/test_cli.py -k version"
 ARGS ?=
@@ -59,6 +62,20 @@ coverage-badge: ## Write the last test run's coverage to badge-out/coverage.json
 audit: ## Check the locked dependencies for known vulnerabilities
 	@reqs=$$(uv export --all-groups --no-emit-project --format requirements-txt --quiet) || exit 1; \
 	printf '%s\n' "$$reqs" | uvx pip-audit --strict --disable-pip --requirement /dev/stdin
+
+# Run from a clean checkout. Leaves you on the new branch (or on a detached
+# origin/main if nothing is releasable) and pushes nothing. When its pull request
+# merges, the shared workflow release-python.yml publishes the version.
+release: ## Start a release branch: bump the version and CHANGELOG.md from the commits since the last tag
+	git diff --quiet HEAD || { echo "Commit or stash your changes first" >&2; exit 1; }
+	git fetch origin main --tags
+	git switch --detach origin/main
+	set -e; next=$$(uv run cz bump --get-next --yes); \
+	git switch -c chore-release-$(RELEASE_PREFIX)$$next; \
+	uv run cz bump --version-files-only --yes; \
+	git add pyproject.toml uv.lock CHANGELOG.md; \
+	git commit -m "chore(release): $(RELEASE_PREFIX)$$next"; \
+	echo "Push chore-release-$(RELEASE_PREFIX)$$next and open a PR; CI publishes $(RELEASE_PREFIX)$$next when it merges."
 
 # No recipe here, so a repository can add its own checks: `qa: scenarios`.
 qa: lint typecheck test-cov ## Everything that must pass before a PR; changes no file
