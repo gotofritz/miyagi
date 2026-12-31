@@ -119,3 +119,13 @@ def test_release_section_missing_fails_and_names_version_and_file(repo: Path) ->
     done, created, _ = publish(repo)
     assert (done.returncode, created) == (1, "")
     assert "CHANGELOG.md has no section for v0.3.0" in done.stderr
+
+
+def test_release_version_under_legacy_tag_publishes_nothing(repo: Path) -> None:
+    """A version released before the tag format changed is not published again."""
+    pyproject = repo / "pyproject.toml"
+    text = pyproject.read_text().replace('"v$version"', '"server-v$version"')
+    pyproject.write_text(text + 'legacy_tag_formats = ["v$version"]\n')
+    (repo.parent / "fake" / "released").write_text("v0.2.0\n")
+    done, created, _ = publish(repo)
+    assert (done.returncode, created) == (0, "")

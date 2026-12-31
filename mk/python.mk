@@ -9,7 +9,7 @@
 #   RELEASE_PREFIX  what stands before the version in a release's tag, v unless set:
 #                 the same as in tag_format of [tool.commitizen]
 
-.PHONY: setup lint lint-fix fmt typecheck test test-cov coverage-html coverage-badge audit release qa
+.PHONY: setup lint lint-fix fmt typecheck test test-cov coverage-html audit release qa
 
 PY_PATHS ?= src tests
 COV ?= src
@@ -45,18 +45,6 @@ test-cov: ## Run all tests, fail under COVERAGE_MIN, and write htmlcov/
 
 coverage-html: ## Open the coverage report of the last make test-cov
 	uv run python -m webbrowser "file://$(CURDIR)/htmlcov/index.html"
-
-# CI publishes the file and the README's badge renders it.
-coverage-badge: ## Write the last test run's coverage to badge-out/coverage.json (shields.io endpoint)
-	@mkdir -p badge-out && pct=$$(uv run coverage report --format=total) || exit 1; \
-	if [ "$$pct" -ge 90 ]; then color=brightgreen; \
-	elif [ "$$pct" -ge 80 ]; then color=green; \
-	elif [ "$$pct" -ge 70 ]; then color=yellowgreen; \
-	elif [ "$$pct" -ge 60 ]; then color=yellow; \
-	elif [ "$$pct" -ge 50 ]; then color=orange; \
-	else color=red; fi; \
-	printf '{"schemaVersion": 1, "label": "coverage", "message": "%s%%", "color": "%s"}\n' \
-	  "$$pct" "$$color" > badge-out/coverage.json
 
 # Not a pipe from uv: sh would hide its failure and audit an empty list.
 audit: ## Check the locked dependencies for known vulnerabilities
