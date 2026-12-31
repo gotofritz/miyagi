@@ -1,23 +1,6 @@
-# Dependabot version updates. Security updates follow the same rules once
-# Dependabot alerts are on in the repository settings.
-# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
-#
-# Every ecosystem runs weekly (pre-commit monthly). Minor and patch bumps are
-# grouped into one PR per ecosystem; a major bump gets its own PR, because it
-# may need code changes.
 version: 2
 updates:
-  - package-ecosystem: uv
-    directory: /
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: chore
-      include: scope
-    groups:
-      python-minor-patch:
-        update-types: [minor, patch]
-
+  # frip:begin tooling/dependabot
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -26,24 +9,32 @@ updates:
       prefix: ci
       include: scope
     groups:
-      actions-minor-patch:
+      github-actions-minor-patch:
         update-types: [minor, patch]
-
+    exclude-paths:
+      - .github/workflows/pr-title.yml
+      - .github/workflows/terraform.yml
   - package-ecosystem: pre-commit
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
     commit-message:
       prefix: chore
       include: scope
     groups:
-      pre-commit-hooks:
-        patterns: ["*"]
-
-  - package-ecosystem: terraform
-    directory: /infra
+      pre-commit-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: https://github.com/pre-commit/pre-commit-hooks
+      - dependency-name: https://github.com/pre-commit/pygrep-hooks
+  - package-ecosystem: uv
+    directory: /
     schedule:
-      interval: monthly
+      interval: weekly
     commit-message:
       prefix: chore
       include: scope
+    groups:
+      uv-minor-patch:
+        update-types: [minor, patch]
+  # frip:end tooling/dependabot
