@@ -1,6 +1,6 @@
 # Miyagi
 
-[![CI](https://github.com/gotofritz/miyagi/actions/workflows/ci.yml/badge.svg)](https://github.com/gotofritz/miyagi/actions/workflows/ci.yml)
+[![CI](https://github.com/gotofritz/miyagi/actions/workflows/ci-python.yml/badge.svg)](https://github.com/gotofritz/miyagi/actions/workflows/ci-python.yml)
 [![Coverage](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgotofritz%2Fmiyagi%2Fmain%2FMakefile&search=COVERAGE_MIN%20%3A%3D%20(%5Cd%2B)&replace=%E2%89%A5%20%241%25&label=coverage&color=brightgreen)](https://github.com/gotofritz/miyagi/blob/main/Makefile)
 [![License: 0BSD](https://img.shields.io/badge/license-0BSD-green.svg)](LICENSE.md)
 
