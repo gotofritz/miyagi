@@ -12,7 +12,7 @@
 
 ## 3. Interfaces
 
-- [ ] 3.1 Add `miyagi hint` and `--history` to the CLI and hint counts to the log output; verify through `tests/test_cli.py` and document hints, and what they send, in `README.md`
+- [ ] 3.1 Add `miyagi hint` and `--history` to the CLI and hint counts to the log output; verify through `tests/test_cli.py` and document hints, and what they send, in `docs/user-guide.md`
 - [ ] 3.2 Add the Hint button to the web UI's active attempt; verify success and failure with `TestClient` in `tests/web/test_hints.py`
 
 ## 4. Integration

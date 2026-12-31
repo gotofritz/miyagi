@@ -3,11 +3,11 @@
 miyagi helps you practise programming katas: short, focused exercises you
 repeat over weeks so a skill stays fresh. It keeps your katas, times your
 practice, records how each session went and tells you what to practise next.
-You write the code in your own editor and run the tests in your own shell;
-miyagi never runs your work.
+You write the code in your own editor, and miyagi runs your work only when you
+ask it to test it.
 
 This guide covers what miyagi does today. For how it is built, see the
-[README](../README.md) and [AGENTS.md](../AGENTS.md).
+[developer guide](developer-guide.md).
 
 ## Contents
 
@@ -24,9 +24,11 @@ This guide covers what miyagi does today. For how it is built, see the
 
 ## Install
 
-You need [uv](https://docs.astral.sh/uv/). From a clone of this repository:
+You need [uv](https://docs.astral.sh/uv/). Then:
 
 ```bash
+git clone https://github.com/gotofritz/miyagi.git
+cd miyagi
 uv tool install .
 miyagi --help
 ```
@@ -364,6 +366,9 @@ thinking is switched off for the whole server:
 mlx_lm.server --model mlx-community/Qwen3.8-27B-4bit --port 8081 \
   --chat-template-args '{"enable_thinking": false}'
 ```
+
+The address (`base_url`) of Ollama is `http://127.0.0.1:11434/v1`. If a server
+wants a key, `key_env` names the environment variable that holds it.
 
 miyagi asks for up to 32000 tokens per answer, overriding the server's
 `--max-tokens`.
