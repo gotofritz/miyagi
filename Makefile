@@ -20,7 +20,7 @@ infra: infra-env ## Terraform: show GitHub repo setting changes, apply on yes (n
 
 infra-env: ## Check the variables make infra needs are set
 	@for v in GITHUB_TOKEN TF_CLOUD_ORGANIZATION TF_WORKSPACE; do \
-		if [ -z "$${!v:-}" ]; then echo "$$v not set: see .env_template and README.md" >&2; exit 1; fi; \
+		if [ -z "$${!v:-}" ]; then echo "$$v not set: see .env_template and docs/developer-guide.md" >&2; exit 1; fi; \
 	done
 
 install: ## Install the miyagi command from this clone

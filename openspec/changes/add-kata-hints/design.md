@@ -62,7 +62,7 @@ one-line message.
 ## Risks / Trade-offs
 
 - [Workspace files go to a cloud provider] → the user chooses the provider
-  per job; README says what is sent.
+  per job; the user guide says what is sent.
 - [Model leaks the solution anyway] → the guard catches verbatim copies only;
   accepted, the user is trusted.
 - [Slow local models] → 20 s timeout, clear message.

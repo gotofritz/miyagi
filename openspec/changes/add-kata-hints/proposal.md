@@ -37,4 +37,4 @@ requirements are unchanged.
 - A `services/hints.py`, a CLI command and a web control.
 - A migration adding a `hint` table.
 - Sends the user's workspace files to the configured `hint` provider, which
-  may be a cloud service: documented in the README.
+  may be a cloud service: documented in the user guide.
