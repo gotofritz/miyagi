@@ -5,7 +5,7 @@ components:
   infra: {function: unknown}
 synced:
   .:
-    make/python: {version: 1, path: mk/python.mk}
+    make/python: {version: 2, path: mk/python.mk}
     make/common: {version: 3, path: mk/common.mk}
     github/settings: {version: 4, path: infra/modules/repository/main.tf}
     github/pr-title: {version: 2, path: .github/workflows/pr-title.yml}
@@ -18,3 +18,5 @@ synced:
     agents/tdd: {version: 1, path: .agents/rules/tdd.md}
     agents/troglodyte: {version: 1, path: .agents/skills/troglodyte/SKILL.md}
     tooling/ruff: {version: 1, path: ruff.shared.toml}
+    github/ci-python: {version: 1, path: .github/workflows/ci-python.yml}
+    github/release-python: {version: 1, path: .github/workflows/release-python.yml}
