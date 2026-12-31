@@ -19,5 +19,5 @@ synced:
     agents/troglodyte: {version: 1, path: .agents/skills/troglodyte/SKILL.md}
     tooling/ruff: {version: 1, path: ruff.shared.toml}
     github/ci-python: {version: 1, path: .github/workflows/ci-python.yml}
-    github/release-python: {version: 1, path: .github/workflows/release-python.yml}
+    github/release-python: {version: 2, path: .github/workflows/release-python.yml}
     github/pr-template: {version: 1, path: .github/PULL_REQUEST_TEMPLATE.md}
