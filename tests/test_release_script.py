@@ -129,3 +129,10 @@ def test_release_version_under_legacy_tag_publishes_nothing(repo: Path) -> None:
     (repo.parent / "fake" / "released").write_text("v0.2.0\n")
     done, created, _ = publish(repo)
     assert (done.returncode, created) == (0, "")
+
+
+def test_release_workflow_runs_the_script_with_bash() -> None:
+    """A repository that got the script from frip has it without the executable bit."""
+    workflow = SCRIPT.parent.parent / "workflows" / "release-python.yml"
+
+    assert f"run: bash .github/scripts/{SCRIPT.name}" in workflow.read_text()
