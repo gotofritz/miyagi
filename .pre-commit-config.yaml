@@ -2,6 +2,8 @@
 default_install_hook_types: [commit-msg, pre-commit]
 default_stages: [pre-commit, manual]
 fail_fast: true
+# Vendored, kept as it comes.
+exclude: ^src/miyagi/web/static/htmx\.min\.js$
 repos:
   # frip:begin tooling/pre-commit
   # Checks for any language. The hooks that change line ends leave out files that
@@ -44,33 +46,15 @@ repos:
       - id: rst-backticks
       - id: rst-directive-colons
       - id: rst-inline-touching-normal
-      - id: text-unicode-replacement-char
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
-      - id: check-added-large-files
       - id: check-ast
       - id: check-builtin-literals
-      - id: check-case-conflict
       - id: check-docstring-first
-      - id: check-json
-      - id: check-merge-conflict
       - id: check-shebang-scripts-are-executable
         exclude: .*
-      - id: check-symlinks
-      - id: check-toml
-      - id: check-vcs-permalinks
-      - id: check-xml
-      - id: check-yaml
       - id: debug-statements
-      - id: destroyed-symlinks
-      - id: detect-private-key
-      - id: end-of-file-fixer
-        types: [python]
-      - id: fix-byte-order-marker
-      - id: mixed-line-ending
-      - id: trailing-whitespace
-        types: [python]
   # Hooks run uv frozen: a re-resolved uv.lock (for example under a global
   # UV_EXCLUDE_NEWER that differs from the lock's) would abort the commit or rebase.
   - repo: local

@@ -37,14 +37,11 @@ xcuserdata/
 *.tfstate.*
 # frip:end tooling/gitignore
 
-
 # Created by https://www.toptal.com/developers/gitignore/api/python,visualstudiocode
 # Edit at https://www.toptal.com/developers/gitignore?templates=python,visualstudiocode
 
 ### Python ###
 # Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[cod]
 *$py.class
 
 # C extensions
@@ -65,7 +62,6 @@ sdist/
 var/
 wheels/
 share/python-wheels/
-*.egg-info/
 .installed.cfg
 *.egg
 MANIFEST
@@ -81,18 +77,13 @@ pip-log.txt
 pip-delete-this-directory.txt
 
 # Unit test / coverage reports
-htmlcov/
 .tox/
 .nox/
-.coverage
-.coverage.*
 .cache
 nosetests.xml
 coverage.xml
 *.cover
 *.py,cover
-.hypothesis/
-.pytest_cache/
 cover/
 
 # Translations
@@ -158,8 +149,6 @@ celerybeat.pid
 *.sage.py
 
 # Environments
-.env
-.venv
 env/
 venv/
 ENV/
@@ -217,16 +206,9 @@ cython_debug/
 # End of https://www.toptal.com/developers/gitignore/api/python,visualstudiocode
 
 # macOS Finder files
-.DS_Store
 ._*
 
 # Terraform (infra/): provider cache, and local state files that appear only
 # when run without HCP Terraform. The real state is in HCP; the lock file is committed.
-infra/.terraform/
-infra/*.tfstate
-infra/*.tfstate.*
 infra/crash*.log
 infra/*.tfvars
-
-# Claude Code personal overrides of .claude/settings.json
-.claude/settings.local.json
