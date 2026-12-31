@@ -177,9 +177,6 @@ cython_debug/
 
 # End of https://www.toptal.com/developers/gitignore/api/python,visualstudiocode
 
-# Coverage badge JSON (make coverage-badge; CI publishes it to the badges branch)
-badge-out/
-
 # macOS Finder files
 .DS_Store
 ._*

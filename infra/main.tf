@@ -9,10 +9,7 @@ module "miyagi" {
 
   has_projects = true
 
-  # The checks a pull request waits for, by job name. Rename a job here too, or
-  # a pull request waits for a check that never reports.
-  required_checks = [
-    "make qa",
-    "Conventional Commit title",
-  ]
+  # The checks a pull request waits for, by job name, besides those of the shared
+  # workflows pr-title.yml and ci-python.yml, which the module adds.
+  required_checks = []
 }
