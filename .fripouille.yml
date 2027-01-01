@@ -25,6 +25,6 @@ synced:
     tooling/gitignore: {version: 1, path: .gitignore}
     tooling/pre-commit: {version: 1, path: .pre-commit-config.yaml}
     agents/cli: {version: 1, path: .agents/rules/cli.md}
-    agents/htmx: {version: 1, path: .agents/rules/htmx.md}
+    agents/htmx: {version: 2, path: .agents/rules/htmx.md}
     agents/starlette: {version: 1, path: .agents/rules/starlette.md}
     agents/share-improvement: {version: 1, path: .agents/skills/share-improvement/SKILL.md}
