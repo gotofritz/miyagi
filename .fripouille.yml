@@ -24,3 +24,6 @@ synced:
     docs/contributing: {version: 1, path: CONTRIBUTING.md}
     tooling/gitignore: {version: 1, path: .gitignore}
     tooling/pre-commit: {version: 1, path: .pre-commit-config.yaml}
+    agents/cli: {version: 1, path: .agents/rules/cli.md}
+    agents/htmx: {version: 1, path: .agents/rules/htmx.md}
+    agents/starlette: {version: 1, path: .agents/rules/starlette.md}
